@@ -1,0 +1,24 @@
+{
+    "Version": 1,
+    "AllowedPlugins": {
+        "21048047": {
+            "ComputerName": "macbookpro",
+            "Plugins": {
+                "/Users/avneeshsarwate/Documents/TouchDesigner/TD_meetup_dawnTOP_demo/Plugins/AvToolsSketch.plugin": {
+                    "Hashes": [
+                        "L3Wd3P7Kr+ZH0CHEDTZzX3lja1GGRQiFk/vRzsAnKm3vw/H6FzvG8A9LhqNIHHRm/YY9ME+utNDHr4jzxHWh8tYBUBoe0l26Db+juMh9OmcrdNdFCECRMd9HZaIH8rUbbz1D/NLeGDbTOyQoW7riwPBBKN7YVR6FsFL8+XvR8/1MmKpZFzIWV6MzdSE4LptCAE9JcWHEXUWCtNcBAval8ZcI3QLDGfksxRFSfzX9KPTH7DRgLbeVyRaCaMy8UPg+XyO7ZmeVlMfscZbuht0meLR9NB4M3mWOetZRne1fGlPKzj7QZRiTRoD5tKoHwYaPFcjjV4Z0Ib3yQ8BmLb/dQw=="
+                    ],
+                    "AuthorName": "avTools",
+                    "AuthorEmail": ""
+                },
+                "/Users/avneeshsarwate/Documents/TouchDesigner/TD_meetup_dawnTOP_demo/Plugins/AvToolsChannels.plugin": {
+                    "Hashes": [
+                        "Gk4Zu0hkIaNJioCmYIbdJi6V4yfv6f4R/wvBRMKEx9nYKxF8IgrHHy165w6kNsXMbXI8YXT3RgqkI4olYS7WMEQZPmfQyLWmpajKDmZGWpf7OHiRnSJK6qsJSCMxh8Kg25yPZ44tBDrk5y3qFVKUJ5nOnRwA8/6/4NYMESD8KJZjRClHY2Uz8rw7/iIUwGqpL2Erq112JTmkYnklPN7x1yolVjInP9r4tc62joLNqdPStQ5lwKrMVDHhjNe5dLbLKqNXDU0N07pG5uNH2Ux1Y5HgIi+WrIRgddJW6Ir8pD6N4D9YE/GdDBxk/39RTimgGbh5UvWeMIb7pbS3NJG4OQ=="
+                    ],
+                    "AuthorName": "avTools",
+                    "AuthorEmail": ""
+                }
+            }
+        }
+    }
+}

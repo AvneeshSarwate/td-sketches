@@ -1,0 +1,26 @@
+{
+    "Version": 1,
+    "AllowedPlugins": {
+        "21048047": {
+            "ComputerName": "avneeshs-macbook-pro-2021.local",
+            "Plugins": {
+                "/Users/avneeshsarwate/Documents/TouchDesigner/TD_meetup_dawnTOP_demo/Plugins/AvToolsSketch.plugin": {
+                    "Hashes": [
+                        "L3Wd3P7Kr+ZH0CHEDTZzX3lja1GGRQiFk/vRzsAnKm3vw/H6FzvG8A9LhqNIHHRm/YY9ME+utNDHr4jzxHWh8tYBUBoe0l26Db+juMh9OmcrdNdFCECRMd9HZaIH8rUbbz1D/NLeGDbTOyQoW7riwPBBKN7YVR6FsFL8+XvR8/1MmKpZFzIWV6MzdSE4LptCAE9JcWHEXUWCtNcBAval8ZcI3QLDGfksxRFSfzX9KPTH7DRgLbeVyRaCaMy8UPg+XyO7ZmeVlMfscZbuht0meLR9NB4M3mWOetZRne1fGlPKzj7QZRiTRoD5tKoHwYaPFcjjV4Z0Ib3yQ8BmLb/dQw==",
+                        "KjW+Mds6Tpu6AgT3+IwB0ANHX4A4OMCf8y5k3pGE+znqVZp225LLKpilxwJQRCHlJNJeS+yKl5pFYKYVqZDAKuarqJbxnoU7wASYnaWSUErWYp1K0OJZaO+alyX0MN57NOoJEutirfRt1dCNSvDOjpML5TOe+ynMP/vMcZl8pXR2eIj9Me0psF3D58YEFb/V7Fn3EJVB0YjnMgo2hlOXkww+Q90FlWARRPYJXOv17DXkT01N7qGflEQltNaljx2VnxCvDTqPWJ99JSKUG98t59a2P8FKfp+3ZAmAzbz6n+5k4v2i5T8pRZmWJ+XKGD0XXOnHsDNFumuWHDt4CpOLNA=="
+                    ],
+                    "AuthorName": "avTools",
+                    "AuthorEmail": ""
+                },
+                "/Users/avneeshsarwate/Documents/TouchDesigner/TD_meetup_dawnTOP_demo/Plugins/AvToolsChannels.plugin": {
+                    "Hashes": [
+                        "Gk4Zu0hkIaNJioCmYIbdJi6V4yfv6f4R/wvBRMKEx9nYKxF8IgrHHy165w6kNsXMbXI8YXT3RgqkI4olYS7WMEQZPmfQyLWmpajKDmZGWpf7OHiRnSJK6qsJSCMxh8Kg25yPZ44tBDrk5y3qFVKUJ5nOnRwA8/6/4NYMESD8KJZjRClHY2Uz8rw7/iIUwGqpL2Erq112JTmkYnklPN7x1yolVjInP9r4tc62joLNqdPStQ5lwKrMVDHhjNe5dLbLKqNXDU0N07pG5uNH2Ux1Y5HgIi+WrIRgddJW6Ir8pD6N4D9YE/GdDBxk/39RTimgGbh5UvWeMIb7pbS3NJG4OQ==",
+                        "YCPjjU3pUhzJ17FR2MfCSrX0xil5HX44OgRmaWg1uxK80O+TEY6kmU+onUq8HYo/tCkBkzigOniJelnsJDkh68cTmN1TGb3DHPbiVyhaKzwmfjcVogy5VKc+q4f1cBPsLqDwBJUlAAY6n1ye8RUTObQKANh0gFvXnz/a/sAh66UXGdJYZNcU8HiLy5wcv45uGgTJ3Vl2vh+NAZyrlZ0pL0BXp02mOOh97YAEf+maafoXlFd4wGJkqsjl4qrgzGnk0LxI4Z+6CqASGhoEr/1IrPTKFlQT0vgOJlnOpG5qLnMn6+Dx/V3yd1bhjGqqC28HGFuheDa2Hl2ySSFvwBrGrw=="
+                    ],
+                    "AuthorName": "avTools",
+                    "AuthorEmail": ""
+                }
+            }
+        }
+    }
+}

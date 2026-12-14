@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "dbScope": "repo",
+  "dbRepoId": "github.com/AvneeshSarwate/td-sketches",
+  "meta": {
+    "createdAt": "2026-12-13T17:57:32.084Z",
+    "toolVersion": "0.1.0"
+  },
+  "flows": {}
+}
