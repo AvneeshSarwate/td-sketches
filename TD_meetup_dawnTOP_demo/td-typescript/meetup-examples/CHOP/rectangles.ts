@@ -1,37 +1,77 @@
-// CHOP • Set Output Channels to "x y width height" and Output Samples to 10.
-// In the Geometry COMP, map x/y to Translate X/Y and width/height to Scale X/Y.
+// CHOP • Output Channels: x y width height
+// Set Output Samples to the TD expression me.par.Gridx * me.par.Gridy.
+// Geometry uses one sample per rectangle, with x/y for position and width/height for scale.
+import { launch } from '@avtools/core-timing';
 import type { OnCook, Setup } from '@avtools/native-webgpu/td-chop';
+import type { ParameterDefinitions } from '@avtools/native-webgpu/td-parameters';
 
-const fullTurn = 2 * Math.PI;
+export const parameters = {
+  Gridx: { type: 'int', label: 'Grid X', default: 6, min: 2, max: 100, clamp: true },
+  Gridy: { type: 'int', label: 'Grid Y', default: 4, min: 2, max: 100, clamp: true },
+  Rate: { type: 'float', label: 'Rate (events/sec)', default: 5, min: 0.5, max: 30, clamp: true },
+  Sweeptime: { type: 'float', label: 'Sweep Time (sec)', default: 0.8, min: 0.05, max: 4, clamp: true },
+} as const satisfies ParameterDefinitions;
 
-// Each oscillator starts at a different point and runs at its own speed.
-function oscillator() {
-  const rate = 0.7 + Math.random() * 2;
-  const phase = Math.random() * fullTurn;
-  return (time: number) => Math.sin(time * rate + phase);
-}
+// A signed direction points toward the edge that stays still.
+const edges = [[-1, 0], [1, 0], [0, -1], [0, 1]] as const;
+type Tile = {
+  amount: number; // 1 = fully open, 0 = closed
+  busy: boolean;
+  dx: number;
+  dy: number;
+};
+const tiles: Tile[] = [];
 
-function rectangle() {
-  return { width: oscillator(), height: oscillator() };
-}
+export const setup: Setup<typeof parameters> = (host) => {
+  const clock = launch(async (timer) => {
+    while (true) {
+      await timer.waitSec(1 / host.params.Rate);
 
-let rectangles: ReturnType<typeof rectangle>[] = [];
+      const idle = tiles.slice(0, host.outputs.sampleCount).filter(tile => !tile.busy);
+      if (!idle.length) continue;
 
-// Pick the random motion once per instance. Reset in TD to reroll it.
-export const setup: Setup = ({ outputs }) => {
-  rectangles = Array.from({ length: outputs.sampleCount }, rectangle);
+      const tile = idle[Math.floor(Math.random() * idle.length)];
+      tile.busy = true;
+      [tile.dx, tile.dy] = edges[Math.floor(Math.random() * edges.length)];
+      const duration = host.params.Sweeptime;
+      const opening = tile.amount === 0;
+
+      // A branch runs alongside the timer, so several tiles can move at once.
+      timer.branch(async (sweep) => {
+        while (sweep.progTime < duration) {
+          const t = sweep.progTime / duration;
+          const eased = t * t * (3 - 2 * t);
+          tile.amount = opening ? eased : 1 - eased;
+          await sweep.waitSec(1 / 60);
+        }
+        tile.amount = opening ? 1 : 0;
+        tile.busy = false;
+      });
+    }
+  });
+  host.onDispose(() => clock.cancel());
 };
 
-// TD requests fresh channel values on each cook. Sample i drives instance i.
-export const onCook: OnCook = ({ outputs }, { time }) => {
-  for (let i = 0; i < outputs.sampleCount; i++) {
-    const angle = time * 0.5 + (i / outputs.sampleCount) * fullTurn;
-    outputs.set('x', 1.28 * Math.cos(angle), i);
-    outputs.set('y', 0.68 * Math.sin(angle), i);
+export const onCook: OnCook<typeof parameters> = ({ outputs, params }) => {
+  // TD changes the sample count when the grid changes. Keep existing tiles
+  // so a resize doesn't interrupt their sweeps, and start new tiles open.
+  while (tiles.length < outputs.sampleCount) {
+    tiles.push({ amount: 1, busy: false, dx: 0, dy: 0 });
+  }
 
-    // Add an oscillator if you increase Output Samples while the sketch is running.
-    const motion = (rectangles[i] ??= rectangle());
-    outputs.set('width', 0.47 + 0.17 * motion.width(time), i);
-    outputs.set('height', 0.35 + 0.13 * motion.height(time), i);
+  // The orthographic camera is 3.6 units wide and the render is 16:9.
+  const w = 3.6 / params.Gridx;
+  const h = (3.6 * 9 / 16) / params.Gridy;
+
+  for (let i = 0; i < outputs.sampleCount; i++) {
+    const x = (i % params.Gridx + 0.5 - params.Gridx / 2) * w;
+    const y = (params.Gridy / 2 - Math.floor(i / params.Gridx) - 0.5) * h;
+    const { amount, dx, dy } = tiles[i];
+
+    // Move the center by half the lost size to keep the chosen edge fixed.
+    outputs.set('x', x + dx * w * (1 - amount) / 2, i);
+    outputs.set('y', y + dy * h * (1 - amount) / 2, i);
+    outputs.set('width', dx ? w * amount : w, i);
+    outputs.set('height', dy ? h * amount : h, i);
   }
 };

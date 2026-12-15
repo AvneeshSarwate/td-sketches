@@ -12265,6 +12265,19 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     });
     return state;
   }
+  function disposeCanvas(canvas) {
+    canvas.dispose();
+  }
+  function destroyTexture(texture) {
+    texture.destroy();
+  }
+  var readers = /* @__PURE__ */ new WeakMap();
+  function beforeTextureWrite(texture) {
+    const pending2 = readers.get(texture);
+    if (!pending2) return;
+    readers.delete(texture);
+    for (const ref of pending2) ref.deref()?.();
+  }
   function canvas2DBinding(device2, life, Surface, defaultWidth, defaultHeight, borrowed, owner) {
     const status = deviceState(device2);
     return (width2 = defaultWidth, height2 = defaultHeight) => life.run(() => {
@@ -12286,15 +12299,29 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         throw error;
       }
       let closed = false;
-      const dispose = () => {
-        if (!closed) {
-          closed = true;
-          unregister();
-          surface.dispose();
-          if (!borrowed) texture.destroy();
-        }
+      const sources = /* @__PURE__ */ new Set();
+      const detach = () => {
+        for (const input of sources) readers.get(input)?.delete(reader);
+        sources.clear();
       };
-      const unregister = life.trackCleanup(dispose);
+      let dirty = true;
+      const flush = () => {
+        if (closed) throw Error("Disposed canvas");
+        if (!dirty) return;
+        detach();
+        surface.flush();
+        dirty = false;
+      };
+      const reader = new WeakRef(flush);
+      const dispose = () => {
+        if (closed) return;
+        detach();
+        beforeTextureWrite(texture);
+        closed = true;
+        life.forget(canvas);
+        surface.dispose();
+        if (!borrowed) texture.destroy();
+      };
       const parseColor = (text) => parseCanvasColor(text, (value) => Surface.namedColor(value));
       const initialState = () => ({
         fillStyle: "#000000",
@@ -12599,7 +12626,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
             snapshot.destroy();
             throw error;
           }
-          life.onDispose(() => snapshot.destroy());
+          life.trackResource(snapshot, destroyTexture);
           return new CanvasPattern(
             snapshot,
             premultiplied,
@@ -12764,10 +12791,10 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           if (!finite(x, y)) return;
           x = Math.trunc(x);
           y = Math.trunc(y);
-          const dirty = pixelRect(dirtyX, dirtyY, dirtyW, dirtyH);
-          const left = Math.max(0, dirty.x, -x), top = Math.max(0, dirty.y, -y);
-          const right = Math.min(image.width, dirty.x + dirty.width, width2 - x);
-          const bottom = Math.min(image.height, dirty.y + dirty.height, height2 - y);
+          const dirty2 = pixelRect(dirtyX, dirtyY, dirtyW, dirtyH);
+          const left = Math.max(0, dirty2.x, -x), top = Math.max(0, dirty2.y, -y);
+          const right = Math.min(image.width, dirty2.x + dirty2.width, width2 - x);
+          const bottom = Math.min(image.height, dirty2.y + dirty2.height, height2 - y);
           if (right <= left || bottom <= top) return;
           const rowBytes = (right - left) * 4;
           const bytes = new Uint8Array(rowBytes * (bottom - top));
@@ -12777,6 +12804,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           }
           surface.writePixels(x + left, y + top, right - left, bottom - top, bytes);
         },
+        _tint: void 0,
         drawImage(source, ...args) {
           const { texture: sourceTexture, premultiplied } = imageSource(source);
           if (!finite(...args)) return;
@@ -12818,11 +12846,29 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
             ],
             premultiplied,
             sampling(),
-            effects()
+            effects(),
+            context._tint
           );
-          if ("flush" in source) surface.flush();
+          if ("flush" in source && sourceTexture !== texture) {
+            let pending2 = readers.get(sourceTexture);
+            if (!pending2) readers.set(sourceTexture, pending2 = /* @__PURE__ */ new Set());
+            pending2.add(reader);
+            sources.add(sourceTexture);
+          }
         }
       };
+      for (const key of ["reset", "clearRect", "fillRect", "strokeRect", "fill", "stroke", "drawImage", "fillText", "strokeText", "putImageData"]) {
+        const paint2 = context[key];
+        Object.defineProperty(context, key, { configurable: true, writable: true, value: (...args) => {
+          beforeTextureWrite(texture);
+          dirty = true;
+          try {
+            return Reflect.apply(paint2, context, args);
+          } finally {
+            dirty = true;
+          }
+        } });
+      }
       const canvas = {
         dispose,
         addFont(name, bytes) {
@@ -12834,10 +12880,11 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           return kind === "2d" ? context : null;
         },
         flush() {
-          surface.flush();
+          flush();
           return texture;
         }
       };
+      life.trackResource(canvas, disposeCanvas);
       return borrowed ? canvas : life.guard(canvas);
     });
   }
@@ -12858,7 +12905,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         texture.destroy();
         throw error;
       }
-      if (!temporary) life.onDispose(() => texture.destroy());
+      if (!temporary) life.trackResource(texture, destroyTexture);
       return life.guard({ texture, width: width2, height: height2, premultiplied: true });
     });
   }
@@ -12933,6 +12980,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     submitBatch() {
       if (this._batches.length || this._clearRequested || !this._hasRenderedFrame) {
         const shape = this._shape;
+        beforeTextureWrite(this.outputTexture);
         super.endFrame();
         super.beginFrame();
         this._shape = shape;
@@ -13055,6 +13103,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
       return this.publicContext;
     }
     replaceTarget(texture) {
+      beforeTextureWrite(this.outputTexture);
       this.surface?.dispose();
       this.surface = void 0;
       this.ctx = void 0;
@@ -13101,6 +13150,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     dispose() {
       if (this.closed) return;
       this.closed = true;
+      beforeTextureWrite(this.outputTexture);
       this.surface?.dispose();
       this.faces.clear();
       super.dispose();
@@ -13478,6 +13528,9 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
       }
     }
   };
+  function disposeLayer(layer) {
+    layer.dispose();
+  }
   var TOPRenderer = class _TOPRenderer extends ShapeRenderer {
     unregister;
     validateSize(w, h) {
@@ -13488,7 +13541,8 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     layer(w, h) {
       this.validateSize(w, h);
       const layer = new _TOPRenderer(this.device, w, h, this.services, true);
-      layer.unregister = this.services.life.trackCleanup(() => layer.dispose());
+      this.services.life.trackResource(layer, disposeLayer);
+      layer.unregister = () => this.services.life.forget(layer);
       return layer;
     }
     createGraphics(w, h, mode = this.P2D) {
@@ -13750,22 +13804,11 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           c.translate(0, 2 * y + h);
           c.scale(1, -1);
         }
-        if (r === 1 && g6 === 1 && b === 1) c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-        else {
-          const buffer = this.layer(src.width, src.height);
-          try {
-            const t = buffer.drawingContext;
-            t.drawImage(img, 0, 0);
-            t.globalCompositeOperation = "multiply";
-            t.fillStyle = "rgb(" + r * 255 + "," + g6 * 255 + "," + b * 255 + ")";
-            t.fillRect(0, 0, src.width, src.height);
-            t.globalCompositeOperation = "destination-in";
-            t.drawImage(img, 0, 0);
-            c.drawImage(buffer, sx, sy, sw, sh, x, y, w, h);
-            this.flush();
-          } finally {
-            buffer.remove();
-          }
+        if (r !== 1 || g6 !== 1 || b !== 1) c._tint = [r, g6, b];
+        try {
+          c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        } finally {
+          c._tint = void 0;
         }
       } finally {
         c.restore();
@@ -15284,6 +15327,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
   var guardGPU = g4.__avGuardGPU;
   delete g4.__avGuardGPU;
   var mutatesArray = /* @__PURE__ */ new Set(["append", "reverse", "shorten", "splice", "arrayCopy", "shuffle"]);
+  var destroyResource = (object) => object.destroy();
   var scopes = /* @__PURE__ */ new Map();
   var SketchLifetime = class {
     id = g4.__hostRegister();
@@ -15291,7 +15335,28 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     error = "";
     roots = /* @__PURE__ */ new Set();
     cleanups = [];
-    resources = /* @__PURE__ */ new Set();
+    // Keep user callbacks strong, but never make the lifetime registry the
+    // owner of a GPU object. Dawn releases unreachable JS wrappers itself.
+    owners = /* @__PURE__ */ new Map();
+    finalizers = new FinalizationRegistry((ref) => this.owners.delete(ref));
+    releases = /* @__PURE__ */ new WeakMap();
+    trackResource(owner, release) {
+      const ref = new WeakRef(owner);
+      this.owners.set(ref, release);
+      this.releases.set(owner, ref);
+      this.finalizers.register(owner, ref, ref);
+    }
+    forget(owner) {
+      const ref = this.releases.get(owner);
+      if (ref) {
+        this.finalizers.unregister(ref);
+        this.owners.delete(ref);
+        this.releases.delete(owner);
+      }
+    }
+    alias(proxy, target) {
+      this.raw.set(proxy, target);
+    }
     shared;
     copyExternal;
     shareDevice(device2, copy) {
@@ -15321,13 +15386,6 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         if (typeof callback !== "function") throw new TypeError("onDispose requires a function");
         this.cleanups.push(callback);
       });
-    }
-    trackCleanup(fn) {
-      this.onDispose(fn);
-      return () => {
-        const i = this.cleanups.indexOf(fn);
-        if (i >= 0) this.cleanups.splice(i, 1);
-      };
     }
     constructor() {
       scopes.set(this.id, this);
@@ -15386,14 +15444,16 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           console.error("Sketch cleanup failed:", String(error));
         }
       }
-      for (const resource of this.resources) {
-        try {
-          resource.destroy();
+      for (const [ref, release] of Array.from(this.owners).reverse()) {
+        this.finalizers.unregister(ref);
+        const owner = ref.deref();
+        if (owner) try {
+          release(owner);
         } catch (error) {
           console.error("GPU cleanup failed:", String(error));
         }
       }
-      this.resources.clear();
+      this.owners.clear();
       g4.__hostInvalidate(this.id);
       g4.__hostCancelFrames(this.id);
       this.active = false;
@@ -15436,9 +15496,9 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           if (!methods.has(key)) methods.set(key, (...args) => this.run(() => {
             if (api === "default" && mutatesArray.has(key) && !Array.isArray(object)) return Reflect.apply(result, object, args);
             const value2 = Reflect.apply(result, object, args.length && args.every((v) => typeof v !== "object") ? args : args.map(unwrap));
-            if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.resources.add(value2);
+            if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.trackResource(value2, destroyResource);
             if (key === "destroy") {
-              this.resources.delete(object);
+              this.forget(object);
             }
             return wrap(value2);
           }));
@@ -15494,7 +15554,7 @@ struct Vertex {
         }
       })
     });
-    const contexts = /* @__PURE__ */ new Map();
+    const contexts = /* @__PURE__ */ new WeakMap();
     let firstUsed;
     let attached;
     class CanvasContext {
@@ -15620,7 +15680,7 @@ struct Vertex {
     });
     let blit;
     life.onDispose(() => {
-      for (const context of contexts.values()) context.unconfigure();
+      attached = firstUsed = void 0;
       blit?.texture.destroy();
     });
     return () => {
@@ -15690,7 +15750,6 @@ struct Vertex {
   var blocked = false;
   var images = [];
   var channels = [];
-  var incomingChannels = [];
   var params = parameterSnapshot({});
   var controlsMeta = { sampleRate: 0, startIndex: 0 };
   var message = (error) => String(error?.stack ?? error);
@@ -15707,7 +15766,7 @@ struct Vertex {
   var lifetime;
   var sketchP;
   var latestControls = () => Object.freeze({ ...controlsMeta, channels: Object.freeze(channels.map((c) => Object.freeze({ name: c.name, samples: c.samples.slice() }))) });
-  var chop = (name, index = 0) => channels.find((channel) => channel.name === name)?.samples[index] ?? 0;
+  var chop = (name, index = 0) => byName.get(name)?.[index] ?? 0;
   (async () => {
     const backends = (typeof g5.__avGPUBackend === "string" && g5.__avGPUBackend ? g5.__avGPUBackend : "metal").split(",").map((b) => b.trim()).filter(Boolean);
     let adapter = null;
@@ -15736,28 +15795,44 @@ struct Vertex {
   }).finally(() => {
     g5.__avDone = true;
   });
-  g5.__avInputs = () => {
-    incomingChannels = [];
-  };
-  g5.__avChannel = (name) => {
-    incomingChannels.push({ name, samples: new Float32Array(__avData.buffer, __avData.byteOffset, __avData.byteLength / 4) });
-  };
-  g5.__avImage = (index, w, h) => {
-    let image = images[index];
-    if (!image || image.texture.width !== w || image.texture.height !== h) {
-      image?.texture.destroy();
-      image = { texture: device.createTexture({ size: [w, h], format: "rgba8unorm", usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING }) };
-      images[index] = image;
+  var accepted;
+  var lastParameters = "";
+  var pulses = [];
+  var byName = /* @__PURE__ */ new Map();
+  g5.__avAccept = () => {
+    const f = g5.__avFrame;
+    g5.__avFrame = null;
+    g5.__avSubmitted = false;
+    const { images: incoming, channels: controls, parameters, pulses: events3, ...frame } = f;
+    accepted = frame;
+    pulses = events3;
+    channels = controls;
+    byName.clear();
+    for (const ch of channels) if (!byName.has(ch.name)) byName.set(ch.name, ch.samples);
+    if (parameters !== lastParameters) {
+      params = parameterSnapshot(JSON.parse(parameters));
+      lastParameters = parameters;
     }
-    device.queue.writeTexture({ texture: image.texture }, __avData, { bytesPerRow: w * 4 }, [w, h]);
-  };
-  g5.__avTrimImages = (count) => {
-    channels = incomingChannels;
-    const f = JSON.parse(__avFrameJSON);
-    params = parameterSnapshot(f.params);
     controlsMeta = { sampleRate: f.sampleRate, startIndex: f.startIndex };
-    for (const image of images.splice(count)) image.texture.destroy();
+    for (let i = 0; i < incoming.length; i++) {
+      if (incoming[i] === null) {
+        if (!images[i]) throw Error("TOP input reuse requires a previous upload");
+        continue;
+      }
+      const { width: w, height: h, pixels } = incoming[i];
+      let image = images[i];
+      if (!image || image.texture.width !== w || image.texture.height !== h) {
+        image?.texture.destroy();
+        image = { texture: device.createTexture({ size: [w, h], format: "rgba8unorm", usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING }) };
+        images[i] = image;
+      }
+      device.queue.writeTexture({ texture: image.texture }, pixels, { bytesPerRow: w * 4 }, [w, h]);
+    }
+    while (images.length > incoming.length) images.pop().texture.destroy();
   };
+  var frameCount = 0;
+  var drawing = false;
+  var renderer;
   g5.__avRender = async () => {
     g5.__avDone = false;
     g5.__avError = "";
@@ -15765,7 +15840,7 @@ struct Vertex {
     g5.__avRendered = false;
     g5.__avDrawMs = 0;
     g5.__avReadbackMs = 0;
-    const frame = JSON.parse(__avFrameJSON);
+    const frame = accepted;
     frame.params = params;
     try {
       if (!device) throw new Error("GPU initialization failed");
@@ -15776,10 +15851,30 @@ struct Vertex {
         sketch = lifetime.run(() => new Function(`${__avSource}
 ;return {setup:typeof setup==='function'?setup:undefined,draw:typeof draw==='function'?draw:undefined,onPulse:typeof onPulse!=='undefined'?onPulse:undefined};`)());
         const io = createIO(lifetime);
-        p = new TOPRenderer(device, frame.width, frame.height, { fonts, life: lifetime, Surface: graphiteCanvas, read: io.files.readBytes });
-        p.targetRate = frame.rate;
-        sketchP = lifetime.guard(p);
         const life = lifetime;
+        const w = frame.width, h = frame.height;
+        renderer = () => {
+          if (!p) {
+            p = new TOPRenderer(device, w, h, { fonts, life, Surface: graphiteCanvas, read: io.files.readBytes }, true);
+            life.alias(sketchP, p);
+            if (drawing) p.beginFrame();
+            p.targetRate = accepted.rate;
+            p.frameCount = frameCount;
+            p.deltaTime = accepted.deltaSeconds * 1e3;
+          }
+          return p;
+        };
+        const guarded = () => life.guard(renderer());
+        sketchP = new Proxy(Object.create(TOPRenderer.prototype), {
+          get: (_, key) => {
+            if (key === "width") return w;
+            if (key === "height") return h;
+            if (key === "device") return life.guard(device, "webgpu");
+            return Reflect.get(guarded(), key);
+          },
+          set: (_, key, value) => Reflect.set(guarded(), key, value),
+          has: (_, key) => Reflect.has(guarded(), key)
+        });
         const canvas2D = graphiteCanvas ? {
           createCanvas2D: canvas2DBinding(device, life, graphiteCanvas, frame.width, frame.height),
           decodeCanvasImage: canvasImageDecoder(device, life, graphiteCanvas)
@@ -15788,18 +15883,19 @@ struct Vertex {
           return params;
         }, device: life.guard(device, "webgpu"), readFile: (path) => life.run(() => g5.readFile(path)), timing: life.timing, onDispose: (callback) => life.onDispose(callback), chop, latestControls });
         await life.run(() => sketch.setup?.(sketchP, host));
-        if (sketch.setup && sketch.draw) p.flush();
+        if (sketch.setup && sketch.draw) p?.flush();
         if (life.error) throw new Error(life.error);
         width = frame.width;
         height = frame.height;
         stride = Math.ceil(width * 4 / 256) * 256;
         g5.__avPulseNames = JSON.stringify(sketch.onPulse && typeof sketch.onPulse === "object" ? Object.keys(sketch.onPulse).filter((name) => typeof sketch.onPulse[name] === "function") : []);
       }
-      if (!p || !sketch) throw new Error("No valid sketch");
+      if (!sketch) throw new Error("No valid sketch");
       if (lifetime?.error) throw new Error(lifetime.error);
       if (g5.__avBackgroundError) throw new Error(g5.__avBackgroundError);
       if (blocked) throw new Error("Draw stopped after an error; edit the source or reset");
-      p.beginFrame();
+      drawing = true;
+      p?.beginFrame();
       await g5.__hostFrame();
       if (lifetime?.error) throw new Error(lifetime.error);
       frame.time = (frame.frame - 1) / frame.rate;
@@ -15808,12 +15904,15 @@ struct Vertex {
       frame.top = (index) => images[index];
       if (frame.syphonOnly && !__avSyphonName) throw new Error("Syphon-only output requires an enabled, named Syphon channel");
       const drawStart = g5.hostNow();
-      p.targetRate = frame.rate;
-      p.frameCount++;
-      p.deltaTime = frame.deltaSeconds * 1e3;
+      frameCount++;
+      if (p) {
+        p.targetRate = frame.rate;
+        p.frameCount = frameCount;
+        p.deltaTime = frame.deltaSeconds * 1e3;
+      }
       let result;
       try {
-        for (const name of JSON.parse(__avPulsesJSON)) {
+        for (const name of pulses) {
           const handler = typeof sketch.onPulse === "function" ? () => sketch.onPulse(name, sketchP, frame) : () => sketch.onPulse?.[name]?.(sketchP, frame);
           if (handler) await lifetime.run(handler);
         }
@@ -15836,7 +15935,7 @@ struct Vertex {
         if (canvas) {
           texture = canvas.texture;
           outputDevice = canvas.device;
-        } else if (sketch.draw) texture = p.flush();
+        } else if (sketch.draw) texture = renderer().flush();
         else throw new Error("Sketch must draw to a WebGPU canvas or define draw(p, frame)");
       }
       if (syphonName !== __avSyphonName || syphonDevice !== outputDevice) {
@@ -15881,6 +15980,7 @@ struct Vertex {
       lifetime?.fail(error);
       g5.__avError = message(error);
     } finally {
+      drawing = false;
       g5.__avDone = true;
     }
   };

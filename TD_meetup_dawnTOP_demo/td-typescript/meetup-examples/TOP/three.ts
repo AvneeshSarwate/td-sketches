@@ -23,9 +23,6 @@ export async function setup() {
   const renderer = new WebGPURenderer();
   renderer.setSize(width, height);
 
-  // The plugin presents this WebGPU canvas as the TOP output.
-  document.body.appendChild(renderer.domElement);
-
   // Three runs this callback for each frame. Convert milliseconds to seconds.
   await renderer.setAnimationLoop((milliseconds) => {
     const time = milliseconds / 1000;

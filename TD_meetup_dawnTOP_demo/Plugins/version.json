@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 15,
+  "version": 23,
   "platform": "macos-arm64",
-  "sha256": "67f03fe3903c1e98904f77c16de27bd48f23d20277b2301151b32377d3076b89"
+  "sha256": "31ff04f92e4934fc87e7e5501f8cc4856504f56932fb45448697b86f76f1686d"
 }

@@ -739,9 +739,9 @@
     get closed() {
       return this.#closed;
     }
-    send(bytes) {
+    send(bytes2) {
       this.#assertOpen();
-      const message2 = bytes instanceof Uint8Array ? new Uint8Array(bytes) : Uint8Array.from(bytes);
+      const message2 = bytes2 instanceof Uint8Array ? new Uint8Array(bytes2) : Uint8Array.from(bytes2);
       if (message2.length === 0) {
         throw new RangeError("A MIDI message must contain at least one byte");
       }
@@ -820,11 +820,11 @@
   // ../../apps/deno-notebooks/midi/decode.ts
   var MAGIC = 1296647250;
   var VERSION = 1;
-  function decodePacket(bytes) {
-    if (bytes.length < 32) {
+  function decodePacket(bytes2) {
+    if (bytes2.length < 32) {
       throw new Error("Packet too small");
     }
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
     const magic = view.getUint32(0, true);
     if (magic !== MAGIC) {
       throw new Error("Bad magic");
@@ -845,7 +845,7 @@
       droppedNote,
       recordCount
     };
-    const available = Math.floor((bytes.length - 32) / 16);
+    const available = Math.floor((bytes2.length - 32) / 16);
     const count = Math.min(recordCount, available);
     const records = new Array(count);
     let offset = 32;
@@ -869,14 +869,14 @@
   var selections = {};
   var receivers = /* @__PURE__ */ new Map();
   var bindings = /* @__PURE__ */ new Set();
-  var native = (op, id = 0, port = "", rate = 250, raw = true, bytes) => g.__avMIDI(op, id, port, rate, raw, bytes);
-  g.__avMIDIEvent = (id, bytes) => receivers.get(id)?.(bytes);
+  var native = (op, id = 0, port = "", rate = 250, raw = true, bytes2) => g.__avMIDI(op, id, port, rate, raw, bytes2);
+  g.__avMIDIEvent = (id, bytes2) => receivers.get(id)?.(bytes2);
   g.__avMIDISelections = () => {
     selections = Object.freeze(JSON.parse(g.__avMIDISelectionsJSON || "{}"));
     for (const update of [...bindings]) update();
   };
-  function events(bytes) {
-    return decodePacket(bytes).records.map((r) => {
+  function events(bytes2) {
+    return decodePacket(bytes2).records.map((r) => {
       const common = { channel: r.channel, timeMs: r.tsUs / 1e3 };
       switch (r.kind) {
         case 1:
@@ -930,8 +930,8 @@
             native("input", key, next, rate, raw);
             id = key;
             port = found;
-            receivers.set(key, (bytes) => {
-              for (const event of events(bytes)) {
+            receivers.set(key, (bytes2) => {
+              for (const event of events(bytes2)) {
                 if (closed || id !== key) break;
                 for (const callback of [...messages]) {
                   if (closed || id !== key) break;
@@ -1028,8 +1028,8 @@
           const id = ++sequence;
           native("output", id, portId);
           const output = new MidiOutput(port, {
-            send(bytes) {
-              life.run(() => native("send", id, "", 250, true, Uint8Array.from(bytes)));
+            send(bytes2) {
+              life.run(() => native("send", id, "", 250, true, Uint8Array.from(bytes2)));
             },
             close() {
               try {
@@ -1053,27 +1053,27 @@
   var limit = 65507;
   var pad = (n) => n + 3 & ~3;
   function utf8Encode(text) {
-    const bytes = [];
+    const bytes2 = [];
     for (const char of text) {
       let n = char.codePointAt(0);
       if (n >= 55296 && n <= 57343) n = 65533;
-      if (n < 128) bytes.push(n);
-      else if (n < 2048) bytes.push(192 | n >> 6, 128 | n & 63);
-      else if (n < 65536) bytes.push(224 | n >> 12, 128 | n >> 6 & 63, 128 | n & 63);
-      else bytes.push(240 | n >> 18, 128 | n >> 12 & 63, 128 | n >> 6 & 63, 128 | n & 63);
+      if (n < 128) bytes2.push(n);
+      else if (n < 2048) bytes2.push(192 | n >> 6, 128 | n & 63);
+      else if (n < 65536) bytes2.push(224 | n >> 12, 128 | n >> 6 & 63, 128 | n & 63);
+      else bytes2.push(240 | n >> 18, 128 | n >> 12 & 63, 128 | n >> 6 & 63, 128 | n & 63);
     }
-    return new Uint8Array(bytes);
+    return new Uint8Array(bytes2);
   }
-  function utf8Decode(bytes) {
+  function utf8Decode(bytes2) {
     let out = "";
-    for (let i = 0; i < bytes.length; ) {
-      const first = bytes[i++];
+    for (let i = 0; i < bytes2.length; ) {
+      const first = bytes2[i++];
       let count = first < 128 ? 0 : first >= 194 && first <= 223 ? 1 : first >= 224 && first <= 239 ? 2 : first >= 240 && first <= 244 ? 3 : -1;
-      if (count < 0 || i + count > bytes.length) throw Error("Invalid UTF-8");
+      if (count < 0 || i + count > bytes2.length) throw Error("Invalid UTF-8");
       let code = first & (count === 0 ? 127 : (1 << 6 - count) - 1);
       const width = count;
       while (count--) {
-        const b = bytes[i++];
+        const b = bytes2[i++];
         if ((b & 192) !== 128) throw Error("Invalid UTF-8");
         code = code << 6 | b & 63;
       }
@@ -1093,7 +1093,7 @@
   }
   function encodeOsc(packet, depth = 0) {
     if (depth > 16) throw Error("OSC nesting exceeds 16");
-    const bytes = new Uint8Array(65508), view = new DataView(bytes.buffer);
+    const bytes2 = new Uint8Array(65508), view = new DataView(bytes2.buffer);
     let cursor = 0;
     const reserve = (n) => {
       if (cursor + n > limit) throw Error("OSC packet exceeds UDP payload limit");
@@ -1104,7 +1104,7 @@
     const string = (s) => {
       if (typeof s !== "string" || s.includes("\0")) throw Error("Invalid OSC string");
       const encoded = utf8Encode(s);
-      bytes.set(encoded, reserve(pad(encoded.length + 1)));
+      bytes2.set(encoded, reserve(pad(encoded.length + 1)));
     };
     const int = (n) => view.setInt32(reserve(4), n);
     if ("packets" in packet) {
@@ -1114,15 +1114,15 @@
       for (const child of packet.packets) {
         const b = encodeOsc(child, depth + 1);
         int(b.length);
-        bytes.set(b, reserve(b.length));
+        bytes2.set(b, reserve(b.length));
       }
     } else {
       if (!packet.address.startsWith("/")) throw Error("OSC address must start with /");
       string(packet.address);
       const args = (packet.args ?? []).map(argument);
-      const tags = (values, level) => {
+      const tags = (values2, level) => {
         if (level > 16) throw Error("OSC array nesting exceeds 16");
-        return values.map((a) => a.type === "array" ? "[" + tags(a.value, level + 1) + "]" : a.type).join("");
+        return values2.map((a) => a.type === "array" ? "[" + tags(a.value, level + 1) + "]" : a.type).join("");
       };
       string("," + tags(args, 0));
       const write = (a) => {
@@ -1160,11 +1160,11 @@
           case "b":
             if (!(a.value instanceof Uint8Array)) throw Error("Invalid OSC blob");
             int(a.value.length);
-            bytes.set(a.value, reserve(pad(a.value.length)));
+            bytes2.set(a.value, reserve(pad(a.value.length)));
             break;
           case "m":
             if (!(a.value instanceof Uint8Array) || a.value.length !== 4) throw Error("OSC MIDI requires 4 bytes");
-            bytes.set(a.value, reserve(4));
+            bytes2.set(a.value, reserve(4));
             break;
           case "T":
           case "F":
@@ -1177,10 +1177,10 @@
       };
       for (const a of args) write(a);
     }
-    return bytes.slice(0, cursor);
+    return bytes2.slice(0, cursor);
   }
-  function decodeOsc(bytes) {
-    if (bytes.length > limit || !bytes.length || bytes.length % 4) throw Error("Invalid OSC packet length");
+  function decodeOsc(bytes2) {
+    if (bytes2.length > limit || !bytes2.length || bytes2.length % 4) throw Error("Invalid OSC packet length");
     const messages = [];
     const parse = (data, timetag, depth) => {
       if (depth > 16 || messages.length >= 4096) throw Error("OSC nesting/message limit exceeded");
@@ -1284,7 +1284,7 @@
       if (cursor !== data.length) throw Error("Trailing OSC bytes");
       messages.push({ address: head, args, timetag });
     };
-    parse(bytes, 1n, 0);
+    parse(bytes2, 1n, 0);
     return messages;
   }
 
@@ -1292,10 +1292,10 @@
   var g2 = globalThis;
   var sequence2 = 0;
   var events2 = /* @__PURE__ */ new Map();
-  g2.__avWebSocketEvent = (id, kind, text, bytes, code) => {
-    events2.get(id)?.(kind, text, bytes, code);
+  g2.__avWebSocketEvent = (id, kind, text, bytes2, code) => {
+    events2.get(id)?.(kind, text, bytes2, code);
   };
-  var native2 = (op, id = 0, socket = 0, text = "", code = 0, bytes) => g2.__avWebSocket(op, id, socket, text, code, bytes);
+  var native2 = (op, id = 0, socket = 0, text = "", code = 0, bytes2) => g2.__avWebSocket(op, id, socket, text, code, bytes2);
   function createWebSocketHost(life) {
     const disposers = /* @__PURE__ */ new Set();
     life.onDispose(() => {
@@ -1348,7 +1348,7 @@
             }
             cleanup();
           }
-          events2.set(id, (kind, text, bytes, code) => {
+          events2.set(id, (kind, text, bytes2, code) => {
             if (readyState === "closed") return;
             if (kind === "open") {
               if (readyState !== "connecting") return;
@@ -1356,7 +1356,7 @@
               for (const callback of [...opens]) life.run(callback);
             } else if (kind === "text" || kind === "binary") {
               if (readyState !== "open") return;
-              const data = kind === "text" ? utf8Decode(bytes) : bytes;
+              const data = kind === "text" ? utf8Decode(bytes2) : bytes2;
               for (const callback of [...messages]) life.run(() => callback(data));
             } else if (kind === "error") {
               if (!errors.size) console.warn("WebSocket:", text);
@@ -1401,15 +1401,15 @@
                   reject(new Error("WebSocket message exceeds 8 MiB"));
                   return;
                 }
-                const bytes = text ? utf8Encode(data) : data;
-                if (bytes.length > 8 * 1024 * 1024 || sends.size >= 64 || bufferedAmount + bytes.length > 16 * 1024 * 1024) {
+                const bytes2 = text ? utf8Encode(data) : data;
+                if (bytes2.length > 8 * 1024 * 1024 || sends.size >= 64 || bufferedAmount + bytes2.length > 16 * 1024 * 1024) {
                   reject(new Error("WebSocket send limit (8 MiB/message, 64 pending / 16 MiB)"));
                   return;
                 }
                 const request = ++sequence2;
-                bufferedAmount += bytes.length;
+                bufferedAmount += bytes2.length;
                 const finish = (error) => {
-                  bufferedAmount -= bytes.length;
+                  bufferedAmount -= bytes2.length;
                   sends.delete(request);
                   events2.delete(request);
                   if (error) reject(error);
@@ -1418,7 +1418,7 @@
                 sends.set(request, finish);
                 events2.set(request, (_kind, error) => finish(error ? new Error(error) : void 0));
                 try {
-                  native2("send", request, id, "", text ? 1 : 0, bytes);
+                  native2("send", request, id, "", text ? 1 : 0, bytes2);
                 } catch (error) {
                   finish(error);
                 }
@@ -1443,16 +1443,16 @@
   var sequence3 = 0;
   var pending = /* @__PURE__ */ new Map();
   var receivers2 = /* @__PURE__ */ new Map();
-  g3.__avIOEvent = (id, kind, error, bytes, address2, port) => {
+  g3.__avIOEvent = (id, kind, error, bytes2, address2, port) => {
     const remote = Object.freeze({ address: address2, port });
-    if (kind === "data" || kind === "socketError") receivers2.get(id)?.(kind, error, bytes, remote);
+    if (kind === "data" || kind === "socketError") receivers2.get(id)?.(kind, error, bytes2, remote);
     else {
       const callback = pending.get(id);
       pending.delete(id);
-      callback?.(kind, error, bytes, remote);
+      callback?.(kind, error, bytes2, remote);
     }
   };
-  var native3 = (op, id = 0, socket = 0, path = "", port = 0, bytes) => g3.__avIO(op, id, socket, path, port, bytes);
+  var native3 = (op, id = 0, socket = 0, path = "", port = 0, bytes2) => g3.__avIO(op, id, socket, path, port, bytes2);
   function address(options = {}) {
     const address2 = options.address ?? "127.0.0.1", port = options.port ?? 0;
     if (typeof address2 !== "string" || address2.includes("\0") || !Number.isInteger(port) || port < 0 || port > 65535) throw Error("Invalid UDP address/port");
@@ -1467,7 +1467,7 @@
       for (const id of ids) pending.delete(id);
       ids.clear();
     });
-    function request(op, socket, path, port, bytes, done) {
+    function request(op, socket, path, port, bytes2, done) {
       return life.run(() => new Promise((resolve, reject) => {
         if (pending.size >= 128) {
           reject(Error("Too many pending I/O requests (128)"));
@@ -1488,7 +1488,7 @@
           }
         });
         try {
-          native3(op, id, socket, path, port, bytes);
+          native3(op, id, socket, path, port, bytes2);
         } catch (error) {
           pending.delete(id);
           ids.delete(id);
@@ -1499,7 +1499,7 @@
     const readBytes = (path) => {
       if (typeof path !== "string" || !path || path.includes("\0")) return Promise.reject(Error("File path must be a nonempty string"));
       const resolved = path.startsWith("/") || !baseDirectory ? path : baseDirectory + "/" + path;
-      return request("read", 0, resolved, 0, void 0, (_kind, bytes) => bytes);
+      return request("read", 0, resolved, 0, void 0, (_kind, bytes2) => bytes2);
     };
     function open(options) {
       const local = address(options);
@@ -1512,12 +1512,12 @@
         };
         const socket = Object.freeze({
           localAddress,
-          send(bytes, destination) {
+          send(bytes2, destination) {
             active2();
-            if (!(bytes instanceof Uint8Array) || bytes.byteLength > 65507) return Promise.reject(Error("UDP payload must be Uint8Array, at most 65507 bytes"));
+            if (!(bytes2 instanceof Uint8Array) || bytes2.byteLength > 65507) return Promise.reject(Error("UDP payload must be Uint8Array, at most 65507 bytes"));
             const remote = address(destination);
             if (!remote.port) return Promise.reject(Error("UDP destination port must be 1\u201365535"));
-            return request("send", id, remote.address, remote.port, bytes, () => {
+            return request("send", id, remote.address, remote.port, bytes2, () => {
             });
           },
           onMessage(callback) {
@@ -1549,10 +1549,10 @@
             }
           }
         });
-        receivers2.set(id, (kind, error, bytes, remote) => {
+        receivers2.set(id, (kind, error, bytes2, remote) => {
           if (closed) return;
           if (kind === "data") {
-            for (const callback of [...listeners]) life.run(() => callback(bytes, remote));
+            for (const callback of [...listeners]) life.run(() => callback(bytes2, remote));
           } else if (errors.size) {
             for (const callback of [...errors]) life.run(() => callback(Error(error)));
           } else console.warn("UDP receive error:", error);
@@ -1570,10 +1570,10 @@
         for (const callback of [...errors]) life.run(() => callback(error));
       };
       socket.onError(report);
-      socket.onMessage((bytes, remote) => {
+      socket.onMessage((bytes2, remote) => {
         let decoded;
         try {
-          decoded = decodeOsc(bytes);
+          decoded = decodeOsc(bytes2);
         } catch (error) {
           report(error);
           return;
@@ -2993,6 +2993,7 @@
   var guardGPU = g4.__avGuardGPU;
   delete g4.__avGuardGPU;
   var mutatesArray = /* @__PURE__ */ new Set(["append", "reverse", "shorten", "splice", "arrayCopy", "shuffle"]);
+  var destroyResource = (object) => object.destroy();
   var scopes = /* @__PURE__ */ new Map();
   var SketchLifetime = class {
     id = g4.__hostRegister();
@@ -3000,7 +3001,28 @@
     error = "";
     roots = /* @__PURE__ */ new Set();
     cleanups = [];
-    resources = /* @__PURE__ */ new Set();
+    // Keep user callbacks strong, but never make the lifetime registry the
+    // owner of a GPU object. Dawn releases unreachable JS wrappers itself.
+    owners = /* @__PURE__ */ new Map();
+    finalizers = new FinalizationRegistry((ref) => this.owners.delete(ref));
+    releases = /* @__PURE__ */ new WeakMap();
+    trackResource(owner, release) {
+      const ref = new WeakRef(owner);
+      this.owners.set(ref, release);
+      this.releases.set(owner, ref);
+      this.finalizers.register(owner, ref, ref);
+    }
+    forget(owner) {
+      const ref = this.releases.get(owner);
+      if (ref) {
+        this.finalizers.unregister(ref);
+        this.owners.delete(ref);
+        this.releases.delete(owner);
+      }
+    }
+    alias(proxy, target) {
+      this.raw.set(proxy, target);
+    }
     shared;
     copyExternal;
     shareDevice(device, copy) {
@@ -3030,13 +3052,6 @@
         if (typeof callback !== "function") throw new TypeError("onDispose requires a function");
         this.cleanups.push(callback);
       });
-    }
-    trackCleanup(fn) {
-      this.onDispose(fn);
-      return () => {
-        const i = this.cleanups.indexOf(fn);
-        if (i >= 0) this.cleanups.splice(i, 1);
-      };
     }
     constructor() {
       scopes.set(this.id, this);
@@ -3095,14 +3110,16 @@
           console.error("Sketch cleanup failed:", String(error));
         }
       }
-      for (const resource of this.resources) {
-        try {
-          resource.destroy();
+      for (const [ref, release] of Array.from(this.owners).reverse()) {
+        this.finalizers.unregister(ref);
+        const owner = ref.deref();
+        if (owner) try {
+          release(owner);
         } catch (error) {
           console.error("GPU cleanup failed:", String(error));
         }
       }
-      this.resources.clear();
+      this.owners.clear();
       g4.__hostInvalidate(this.id);
       g4.__hostCancelFrames(this.id);
       this.active = false;
@@ -3145,9 +3162,9 @@
           if (!methods.has(key)) methods.set(key, (...args) => this.run(() => {
             if (api === "default" && mutatesArray.has(key) && !Array.isArray(object)) return Reflect.apply(result, object, args);
             const value2 = Reflect.apply(result, object, args.length && args.every((v) => typeof v !== "object") ? args : args.map(unwrap));
-            if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.resources.add(value2);
+            if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.trackResource(value2, destroyResource);
             if (key === "destroy") {
-              this.resources.delete(object);
+              this.forget(object);
             }
             return wrap(value2);
           }));
@@ -3178,7 +3195,6 @@
   var params = parameterSnapshot({});
   var names = [];
   var pulses = [];
-  var reset = false;
   var sampleCount = 1;
   var message = (error) => String(error?.stack ?? error);
   var synchronous = (value, name) => {
@@ -3192,24 +3208,42 @@
   g5.__avDone = true;
   g5.__avError = "";
   g5.__avHasFrame = false;
+  var values = /* @__PURE__ */ new Map();
+  var bytes;
+  var scratch;
+  var lastParameters = "";
+  function resize(nextNames, count) {
+    if (count === sampleCount && names.length === nextNames.length && names.every((n, i) => n === nextNames[i])) return;
+    const slab = new Float32Array(nextNames.length * count);
+    const next = /* @__PURE__ */ new Map();
+    nextNames.forEach((name, index) => {
+      const view = slab.subarray(index * count, (index + 1) * count);
+      const old = values.get(name);
+      if (old) view.set(old.subarray(0, count));
+      next.set(name, view);
+    });
+    values = next;
+    bytes = new Uint8Array(slab.buffer);
+    names = nextNames;
+    sampleCount = count;
+    scratch = void 0;
+  }
   g5.__avChopAccept = () => {
-    const incoming = JSON.parse(g5.__avFrameJSON);
-    const data = new Float32Array(g5.__avData.buffer, g5.__avData.byteOffset, g5.__avData.byteLength / 4);
-    const next = Array.from({ length: 4 }, () => /* @__PURE__ */ new Map());
-    for (const c of incoming.channels) next[c.input].set(c.name, data.subarray(c.offset, c.offset + c.count));
-    inputs = next;
-    names = incoming.names;
+    const incoming = g5.__avFrame;
+    g5.__avFrame = null;
+    if (!inputs.length) inputs = Array.from({ length: 4 }, () => /* @__PURE__ */ new Map());
+    for (const input of inputs) input.clear();
+    for (const c of incoming.channels) inputs[c.input].set(c.name, c.samples);
     pulses = incoming.pulses;
-    reset = !!incoming.reset;
-    sampleCount = incoming.outputSamples;
-    params = parameterSnapshot(incoming.params);
+    resize(incoming.names, incoming.outputSamples);
+    if (lastParameters !== incoming.parameters) {
+      params = parameterSnapshot(JSON.parse(incoming.parameters));
+      lastParameters = incoming.parameters;
+    }
     frame = Object.freeze({ frame: incoming.frame, absFrame: incoming.absFrame, rate: incoming.rate, deltaSeconds: incoming.deltaSeconds, time: (incoming.frame - 1) / incoming.rate });
-    g5.__avData = null;
   };
   function createGeneration() {
     const life = new SketchLifetime();
-    const count = sampleCount;
-    const values = new Map(names.map((name) => [name, new Float32Array(count)]));
     const outputChannel = (name) => {
       const data = values.get(name);
       if (!data) throw Error(`Unknown output channel '${name}'; add it to Output Channels`);
@@ -3235,10 +3269,12 @@
         names: (input = 0) => life.run(() => [...inputs[input]?.keys() ?? []])
       }),
       outputs: Object.freeze({
-        sampleCount: count,
+        get sampleCount() {
+          return sampleCount;
+        },
         set: (name, value, sample = 0) => life.run(() => {
           const data = outputChannel(name);
-          if (!Number.isInteger(sample) || sample < 0 || sample >= count) throw Error("Output sample index out of range");
+          if (!Number.isInteger(sample) || sample < 0 || sample >= sampleCount) throw Error("Output sample index out of range");
           const next = finite(name, value);
           if (data[sample] !== next) {
             data[sample] = next;
@@ -3249,9 +3285,14 @@
         samples: (name) => life.run(() => values.get(name)?.slice() ?? new Float32Array()),
         setSamples: (name, source) => life.run(() => {
           const data = outputChannel(name);
-          if (!source || source.length !== count) throw Error(`Output '${name}' needs exactly ${count} samples`);
-          const next = new Float32Array(count);
-          for (let i = 0; i < count; i++) next[i] = finite(name, source[i]);
+          if (!source || source.length !== sampleCount) throw Error(`Output '${name}' needs exactly ${sampleCount} samples`);
+          const next = scratch ?? new Float32Array(sampleCount);
+          scratch = void 0;
+          try {
+            for (let i = 0; i < sampleCount; i++) next[i] = finite(name, source[i]);
+          } finally {
+            scratch = next;
+          }
           data.set(next);
           g5.__avChopDirty = true;
         }),
@@ -3259,14 +3300,13 @@
       }),
       onDispose: (fn) => life.onDispose(fn)
     });
-    return { signature: JSON.stringify([names, sampleCount]), life, host, values, program: {} };
+    return { life, host, program: {} };
   }
   g5.__avChopCook = async () => {
     g5.__avDone = false;
     g5.__avError = "";
     g5.__avHasFrame = false;
     try {
-      const signature = JSON.stringify([names, sampleCount]);
       if (!active) {
         active = createGeneration();
         active.program = active.life.run(() => new Function(`${g5.__avSource}
@@ -3283,7 +3323,7 @@
       try {
         for (const name of pulses) synchronous(current.life.run(() => current.program.onPulse?.(name, current.host)), "onPulse");
         synchronous(current.life.run(() => current.program.onCook?.(current.host, frame)), "onCook");
-        snapshot(current);
+        snapshot();
       } catch (error) {
         current.life.fail(error);
         throw error;
@@ -3295,24 +3335,19 @@
       g5.__avDone = true;
     }
   };
-  function snapshot(current) {
-    const output = new Float32Array(names.length * sampleCount);
-    names.forEach((name, index) => {
-      const data = current.values.get(name);
-      if (data) output.set(data.subarray(0, sampleCount), index * sampleCount);
-    });
-    g5.__avBytes = new Uint8Array(output.buffer);
+  function snapshot() {
+    g5.__avBytes = bytes;
     g5.__avHasFrame = true;
     g5.__avChopDirty = false;
   }
   g5.__avChopFlush = () => {
     g5.__avHasFrame = false;
-    if (!active || !g5.__avDone || active.signature !== JSON.stringify([names, sampleCount])) return;
+    if (!active || !g5.__avDone) return;
     if (active.life.error || g5.__avBackgroundError) {
       g5.__avError = active.life.error || g5.__avBackgroundError;
       return;
     }
-    if (g5.__avChopDirty) snapshot(active);
+    if (g5.__avChopDirty) snapshot();
   };
   g5.__avDispose = () => {
     g5.__avDone = false;
