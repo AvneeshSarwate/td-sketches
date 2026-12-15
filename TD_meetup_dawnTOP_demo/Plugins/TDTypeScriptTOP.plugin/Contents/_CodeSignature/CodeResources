@@ -68,9 +68,13 @@
 		<data>
 		t51eALG15Z8nT5fQTKPtMfMryMg=
 		</data>
+		<key>Resources/p5-math-LICENSE.txt</key>
+		<data>
+		5ra/zF4NUdLqhkA/1AjnRF41rgo=
+		</data>
 		<key>Resources/renderer.js</key>
 		<data>
-		wmXuWUv3wxIxMF0f3tPsop5Q2g8=
+		HOtRbcNNhuly4bH6Ne5mHpwbeOM=
 		</data>
 		<key>Resources/seedrandom-LICENSE.txt</key>
 		<data>
@@ -92,10 +96,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			xqGQH95U4HQrsfuIto9GuamndWc=
+			efWFACmGniR7fNCifynh0jyBp8Q=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"c6a1901fde54e0742bb1fb88b68f46b9a9a77567"</string>
+			<string>cdhash H"79f5850029869e247b7cd0a27f29e1d23c81a7c4"</string>
 		</dict>
 		<key>Resources/DeclaredParameters.py</key>
 		<dict>
@@ -209,11 +213,18 @@
 			moTilTb42in5GFKb02h6AchuiZbfxpZ+dC0U9zvs6Vk=
 			</data>
 		</dict>
+		<key>Resources/p5-math-LICENSE.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			GHLstV/qZctNnhwmnFUZQY1cs8UAGU+2zhzm6D8LiAQ=
+			</data>
+		</dict>
 		<key>Resources/renderer.js</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			rZlV7tqRET3RSyiataWp6y+vxWwzIHgrUapNPYqR7lY=
+			5tJtrNKAE+8+9hKNpwg+1+J9xXHXVosKOkBro2AMJUU=
 			</data>
 		</dict>
 		<key>Resources/seedrandom-LICENSE.txt</key>

@@ -100,7 +100,10 @@ share this project's SDK; you do not need to generate another template per OP.
 | Entry under `builtin-examples/` | Operator and configuration | Demonstrates |
 | --- | --- | --- |
 | `TOP/background.ts` | TOP | p5 draw callback and editable color, speed and diameter |
-| `TOP/drawing.ts` | TOP, 1280×720 | Live shapes from the TD Canvas browser editor |
+| `TOP/layers.ts` | macOS TOP | Mix Canvas2D, a reusable graphics layer and batched circles |
+| `TOP/canvas2d.ts` | Canvas2D-enabled TOP | Animated petals, gradients and transforms |
+| `TOP/triangle.ts` | TOP, no input | Shade a triangle with WebGPU vertex and fragment shaders |
+| `TOP/three.ts` | TOP, run `npm install three@0.187.0` first | A rotating cube using the Three.js WebGPU renderer |
 | `TOP/inputs.ts` | TOP, optional wired TOP and Controls CHOP | Image input, named CHOP reads, missing-input fallback |
 | `TOP/midi.ts` | TOP, select a MIDI device | Move and brighten a circle |
 | `TOP/osc.ts` | TOP | OSC position control |
@@ -109,7 +112,6 @@ share this project's SDK; you do not need to generate another template per OP.
 | `TOP/websocket.ts` | TOP | Circle positioned by WebSocket JSON messages |
 | `CHOP/channels.ts` | CHOP, outputs `value ticks`, 1 sample | Current inputs, same-cook math, independent timing |
 | `CHOP/all-controls.ts` | CHOP, outputs `value count x y z red alpha textlength pulses`, 1 sample | Every control type, custom page, typed snapshots and named pulses |
-| `CHOP/drawing.ts` | CHOP, outputs `shapes revision connected` | Drawing statistics and connection state |
 | `CHOP/interpolate.ts` | CHOP, outputs `x y`, 10000 samples | Blend two XY input buffers, missing samples, reusable output arrays |
 | `CHOP/midi-ports.ts` | CHOP, output `value` | Open MIDI ports by ID and send a control change |
 | `CHOP/midi.ts` | CHOP, outputs `value note velocity` | Smooth knob motion and read notes |
@@ -232,7 +234,8 @@ Supported global host facilities, in addition to standard ECMAScript objects:
 | `crypto.randomUUID()` | OS-backed UUID generation |
 | TOP WebGPU globals | Dawn types/constants; use the supplied `host.device` |
 
-There is no `window`, `document`, browser canvas, `navigator.gpu`, `fetch`,
+TOPs provide limited `window` and `document` objects for WebGPU canvases and `navigator.gpu`.
+The runtime lacks `fetch`,
 `WebSocket`, `process`, Node `fs`/`dgram`, Node `Buffer`, `setInterval`, or global
 `TextEncoder`/`TextDecoder` API. Use `host.files`, `host.udp`, and `host.osc` for the
 supported I/O. npm packages are usable when their executed code fits this host;
@@ -360,15 +363,50 @@ Import from `@avtools/native-webgpu/td-sketch`:
 | Export | Signature | Purpose |
 | --- | --- | --- |
 | `setup` | `(p, host) => void \| Promise<void>` | Optional one-time initialization |
-| `draw` | `(p, frame) => void` | Required synchronous image drawing |
-| `onPulse` | `(name, p, frame) => void` | Optional synchronous event handling before draw |
+| `draw` | `(p, frame) => void` | Draw the frame. May be async or return a GPUTexture |
+| `onPulse` | `(name, p, frame) => void` | Optional event handling, awaited before draw |
 
 TD supplies `p` and owns the image/render lifecycle. Do not create a browser
 canvas, instantiate a second renderer, call `beginFrame`/`endFrame`, or implement
-your own draw scheduling. Keep drawing in `draw` (or a synchronous TOP pulse
-handler); timers should update state for a later draw. Set resolution with
+your own draw scheduling. Keep drawing in `draw` or a TOP pulse
+handler. Timers should update state for a later draw. Set resolution with
 **Sketch → Width/Height**, not by resizing `p`. A resolution change restarts the
 active script and its GPU resources.
+
+### Drawing with p5
+
+The TOP implements a subset of p5 instance mode. Use `p.frameCount` for the
+number of draws since setup, `p.deltaTime` for elapsed milliseconds per frame,
+and `frame.time` for the TD timeline. Transforms reset before each draw. Paint
+`p.background(...)` each time for a fresh frame or leave it out to keep trails.
+
+```ts
+import type { P5GPU } from '@avtools/native-webgpu/td-p5'
+
+export function draw(p: P5GPU) {
+  p.background(12, 32)
+  p.noStroke()
+  p.fill('coral')
+  const x = p.width * (0.5 + 0.4 * p.sin(p.frameCount * 0.03))
+  p.circle(x, p.height / 2, 48)
+}
+```
+
+On macOS you can mix `p.drawingContext` calls with p5 commands, draw into a
+`p.createGraphics(w, h)` layer and composite it with `p.image(layer, x, y)`.
+Create layers in setup and reuse them. Call `layer.remove()` when finished.
+Use `await p.loadImage(path)` and `await p.loadFont(path)` in setup for local
+files. Pass the font object to `p.textFont(font, 24)` or `layer.textFont(font)`.
+Supplying a second argument to `loadFont` registers and returns a family name.
+`p.get(x, y)` and `p.loadPixels()` read pixels back to the CPU. For shaders,
+use the borrowed GPU texture from `p.flush()`, or pass `p.canvas` to Three.js
+as a CanvasTexture and mark the texture dirty after drawing.
+
+Simple geometry batches on the GPU. Wrap direct Canvas2D styles and clips in
+`p.push()` and `p.pop()` so batching can resume after those effects. You can
+keep a reference to the context across frames. Get it again after resizing
+a layer. See [the compatibility table](P5.md) for the supported subset.
+The TOP uses one pixel per texel. DOM, p5 WEBGL and filters are outside this API.
 
 ```ts
 // Target: top
@@ -428,21 +466,31 @@ register additional resource cleanup with `onDispose`. A CHOP has no equivalent
 GPU API. Bundled fonts initialize the renderer automatically; this guide leaves
 p5 drawing/font methods to the SDK's p5 declarations.
 
+### WebGPU examples
+
+Open `builtin-examples/TOP/triangle.ts` for a raw WebGPU example. Change a
+vertex color in the WGSL shader and save to see how the gradient changes.
+The sketch draws once at load time and the TOP keeps displaying the canvas.
+
+For `builtin-examples/TOP/three.ts`, run `npm install three@0.187.0` inside
+`td-typescript/`, then select the cube again.
+The `three/webgpu` import comes with the same npm package. For optional editor
+types, run `npm install -D @types/three@0.187`. The other sketches work offline.
+
 ### WebGPU lifecycle in this host
 
 You can use raw WebGPU, `@avtools/power2d/raw` and `@avtools/shader-fx/raw` for
 your rendering or compute work. The TD integration differences from a browser are:
 
 - **Device:** use `host.device` in TOP setup. The host already selected Dawn's
-  Metal adapter and created the device. There is no `navigator.gpu`, adapter
-  negotiation or browser canvas to configure. Check the supplied device's
+  adapter and created the device. A library calling `requestDevice()` borrows
+  the same device. Check the supplied device's
   `features`/`limits` if your code needs an optional capability; an adapter's
   possible feature is not necessarily enabled on this device.
 - **Output:** render into your own same-device texture, then pass it to
-  `p.image({texture}, 0, 0, frame.width, frame.height)` in draw. This is the current
-  presentation bridge even if you use no other p5 drawing functions. There is
-  no exported `render(device)` callback, canvas swapchain, or return-a-texture
-  output API. A `draw` export is still required.
+  `p.image({texture}, 0, 0, frame.width, frame.height)` in draw. For native Canvas2D, return
+  `canvas.flush()` from `draw` instead. A WebGPU renderer can also present
+  its canvas directly through the TOP.
 - **Texture contract:** use a sampleable 2D color texture (the simple path is
   single-sample `rgba8unorm` with `TEXTURE_BINDING`, plus the usage your renderer
   needs). Resolve multisampling and visualize depth/integer/storage data into
@@ -453,7 +501,7 @@ your rendering or compute work. The TD integration differences from a browser ar
   submission. Do not wait for `queue.onSubmittedWorkDone()` or map a readback just
   to present an image. Keep the texture alive and unchanged through the end of
   draw; `p.image` queues its use, it does not take an immediate pixel copy.
-- **Frames:** TD invokes synchronous draw on accepted cook requests. RAF is a
+- **Frames:** TD awaits draw on accepted cook requests. RAF is a
   TD request event, not a screen refresh loop. Timers may update CPU state
   independently; render/present it in draw. The host begins/ends the renderer
   frame and handles output readback/TD upload or Syphon after draw returns.
@@ -1138,36 +1186,17 @@ stopped flag registered through `host.onDispose`. On reconnect, request a curren
 snapshot instead of assuming messages sent while disconnected will be replayed.
 
 Generated examples: `builtin-examples/TOP/websocket.ts` and `builtin-examples/CHOP/websocket.ts`. They expect
-an external server at port 8080. The avTools repository also has `apps/td-canvas`,
-a standalone Vue drawing app, local WebSocket relay, and TOP/CHOP examples with
-reconnect and full-state recovery.
+an external server at port 8080.
 
-## Canvas editor example
+## Native Canvas2D
 
-Select `builtin-examples/TOP/drawing.ts` on a TOP (1280×720), or
-`builtin-examples/CHOP/drawing.ts` on a CHOP with Output Channels
-`shapes revision connected`. All sketch dependencies are included in this project.
-The TOP draws circle, polygon and freehand outlines, including transformed/grouped
-shapes. Its **Drawing URL** parameter defaults to
-`ws://127.0.0.1:5177/canvas?drawing=main`; Reset after changing it.
+Select `builtin-examples/TOP/canvas2d.ts` with a Canvas2D-enabled TOP.
+Adjust **Controls → Petals** to reshape the rotating flower. It runs locally
+without a browser or server.
 
-Run the browser editor/relay separately from the avTools checkout:
-
-```sh
-cd apps/td-canvas
-npm ci
-npm run dev
-```
-
-Open http://127.0.0.1:5177 and draw. The browser app needs Node 22.20+;
-the TOP/CHOP sketches themselves need only the plugins. The browser app is not
-copied into this template. The repository also includes a ready-to-open
-`apps/td-canvas/td/Canvas.toe`. See `apps/td-canvas/README.md` for setup.
-
-The included `@avtools/drawing-document/subscribe` helper handles reconnect, snapshots,
-preview revisions and acknowledgments. It retains the last drawing while
-disconnected and restores current state after Reset or TypeScript reload.
-The drawing-document SDK bakes shape transforms. Edit `TOP/drawing.ts` to customize rendering.
+`host.createCanvas2D()` creates a surface at the TOP resolution during setup.
+Use `canvas.getContext('2d')` for familiar drawing commands. Returning
+`canvas.flush()` from `draw` sends the resulting GPU texture to the TOP.
 
 ## Offline typechecking for coding agents
 

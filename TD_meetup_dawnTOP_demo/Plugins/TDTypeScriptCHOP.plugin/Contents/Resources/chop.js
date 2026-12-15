@@ -2992,6 +2992,7 @@
   var g4 = globalThis;
   var guardGPU = g4.__avGuardGPU;
   delete g4.__avGuardGPU;
+  var mutatesArray = /* @__PURE__ */ new Set(["append", "reverse", "shorten", "splice", "arrayCopy", "shuffle"]);
   var scopes = /* @__PURE__ */ new Map();
   var SketchLifetime = class {
     id = g4.__hostRegister();
@@ -3000,7 +3001,27 @@
     roots = /* @__PURE__ */ new Set();
     cleanups = [];
     resources = /* @__PURE__ */ new Set();
-    devices = /* @__PURE__ */ new Set();
+    shared;
+    copyExternal;
+    shareDevice(device, copy) {
+      this.shared = device;
+      this.copyExternal = copy;
+      this.guard(device, "webgpu");
+      this.guard(device.queue, "webgpu");
+    }
+    async borrowDevice(descriptor = {}) {
+      const device = this.shared;
+      for (const feature of descriptor.requiredFeatures ?? []) {
+        if (!device.features.has(feature)) throw new TypeError("Unavailable shared device feature: " + feature);
+      }
+      for (const [key, value] of Object.entries(descriptor.requiredLimits ?? {})) {
+        if (value === void 0) continue;
+        const limit2 = device.limits[key];
+        if (typeof limit2 !== "number" || (key.startsWith("min") ? value < limit2 : value > limit2))
+          throw new RangeError("Unavailable shared device limit: " + key);
+      }
+      return this.guard(device, "webgpu");
+    }
     disposing = false;
     /** Synchronous, reverse registration order; called before GPU resources expire. */
     onDispose(callback) {
@@ -3009,6 +3030,13 @@
         if (typeof callback !== "function") throw new TypeError("onDispose requires a function");
         this.cleanups.push(callback);
       });
+    }
+    trackCleanup(fn) {
+      this.onDispose(fn);
+      return () => {
+        const i = this.cleanups.indexOf(fn);
+        if (i >= 0) this.cleanups.splice(i, 1);
+      };
     }
     constructor() {
       scopes.set(this.id, this);
@@ -3075,8 +3103,6 @@
         }
       }
       this.resources.clear();
-      for (const device of this.devices) device.destroy();
-      this.devices.clear();
       g4.__hostInvalidate(this.id);
       g4.__hostCancelFrames(this.id);
       this.active = false;
@@ -3103,28 +3129,25 @@
         if (target instanceof Promise) return target.then(wrap);
         if (raw.has(target)) return target;
         if (wrapped.has(target)) return wrapped.get(target);
+        if (api !== "webgpu" && this.shared && target instanceof GPUTexture) return this.guard(target, "webgpu");
         const methods = /* @__PURE__ */ new Map();
         const handler = { get: (object, key) => {
+          if (methods.has(key)) return methods.get(key);
+          if (this.shared && api === "webgpu") {
+            if (key === "requestDevice") return (desc) => this.run(() => this.borrowDevice(desc));
+            if (object === this.shared && key === "destroy") return () => this.run(() => {
+            });
+            if (key === "copyExternalImageToTexture" && object === this.shared.queue)
+              return (...args) => this.run(() => this.copyExternal(...args));
+          }
           const result = this.run(() => Reflect.get(object, key, object));
           if (typeof result !== "function") return wrap(result);
           if (!methods.has(key)) methods.set(key, (...args) => this.run(() => {
-            const value2 = Reflect.apply(result, object, args.map(unwrap));
-            if (key === "requestDevice") return wrap(value2.then((device) => {
-              if (!this.active) {
-                device.destroy();
-                throw new Error("Sketch generation has been disposed");
-              }
-              this.devices.add(device);
-              device.addEventListener("uncapturederror", (event) => this.fail(event.error));
-              device.lost.then((info) => {
-                if (info.reason !== "destroyed") this.fail(new Error(`Device lost: ${info.message}; reset the operator`));
-              });
-              return device;
-            }));
+            if (api === "default" && mutatesArray.has(key) && !Array.isArray(object)) return Reflect.apply(result, object, args);
+            const value2 = Reflect.apply(result, object, args.length && args.every((v) => typeof v !== "object") ? args : args.map(unwrap));
             if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.resources.add(value2);
             if (key === "destroy") {
               this.resources.delete(object);
-              this.devices.delete(object);
             }
             return wrap(value2);
           }));

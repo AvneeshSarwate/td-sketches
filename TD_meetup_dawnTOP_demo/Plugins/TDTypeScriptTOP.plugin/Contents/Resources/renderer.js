@@ -562,8 +562,8 @@
   // ../../node_modules/.deno/seedrandom@3.0.5/node_modules/seedrandom/seedrandom.js
   var require_seedrandom = __commonJS({
     "../../node_modules/.deno/seedrandom@3.0.5/node_modules/seedrandom/seedrandom.js"(exports, module) {
-      (function(global, pool, math) {
-        var width2 = 256, chunks = 6, digits = 52, rngname = "random", startdenom = math.pow(width2, chunks), significance = math.pow(2, digits), overflow = significance * 2, mask = width2 - 1, nodecrypto;
+      (function(global, pool, math2) {
+        var width2 = 256, chunks = 6, digits = 52, rngname = "random", startdenom = math2.pow(width2, chunks), significance = math2.pow(2, digits), overflow = significance * 2, mask = width2 - 1, nodecrypto;
         function seedrandom2(seed, options, callback) {
           var key = [];
           options = options == true ? { entropy: true } : options || {};
@@ -604,13 +604,13 @@
               };
             }
             if (is_math_call) {
-              math[rngname] = prng2;
+              math2[rngname] = prng2;
               return seed2;
             } else return prng2;
           })(
             prng,
             shortseed,
-            "global" in options ? options.global : this == math,
+            "global" in options ? options.global : this == math2,
             options.state
           );
         }
@@ -681,7 +681,7 @@
         function tostring(a) {
           return String.fromCharCode.apply(0, a);
         }
-        mixkey(math.random(), pool);
+        mixkey(math2.random(), pool);
         if (typeof module == "object" && module.exports) {
           module.exports = seedrandom2;
           try {
@@ -693,7 +693,7 @@
             return seedrandom2;
           });
         } else {
-          math["seed" + rngname] = seedrandom2;
+          math2["seed" + rngname] = seedrandom2;
         }
       })(
         // global: `self` in browsers (including strict mode and web workers),
@@ -1617,6 +1617,5754 @@
       osc: Object.freeze({ open: openOsc })
     });
   }
+
+  // node_modules/p5/dist/constants-DA50zLWL.js
+  var _PI = Math.PI;
+  var HALF_PI = _PI / 2;
+  var QUARTER_PI = _PI / 4;
+  var TAU = _PI * 2;
+  var TWO_PI = _PI * 2;
+  var DEG_TO_RAD = _PI / 180;
+  var RAD_TO_DEG = 180 / _PI;
+  var INCLUDE = Symbol("include");
+  var EXCLUDE = Symbol("exclude");
+  var JOIN = Symbol("join");
+
+  // node_modules/p5/dist/math/p5.Vector.js
+  var prioritizeSmallerDimension = function(currentVectorDimension, args) {
+    const resultDimension = Math.min(currentVectorDimension, args.length);
+    if (Array.isArray(args) && currentVectorDimension !== args.length) console.warn("When working with two vectors of different sizes, the smaller dimension is used. In this operation, both vectors will be treated as " + resultDimension + "D vectors, and any additional values of the longer vector will be ignored.");
+    return resultDimension;
+  };
+  var shrinkToDimension = function(arr, dim) {
+    while (arr.length > dim) arr.pop();
+  };
+  var Vector = class Vector2 {
+    /**
+    * The values of an N-dimensional vector.
+    *
+    * This array of numbers that represents the vector.
+    * Each number in the array corresponds to a different component of the vector,
+    * like its position in different directions (e.g., x, y, z).
+    *
+    * You can update the values of the entire vector to a new set of values.
+    * You need to provide an array of numbers, where each number represents a component
+    * of the vector (e.g., x, y, z). The length of the array will become the number of
+    * dimensions of the vector.
+    *
+    * You can add (`add()`), multiply (`mult()`), divide (`div()`), and subtract (`sub()`)
+    * vectors from each other, and calculate remainder (`rem()`). Only use these functions
+    * on vectors when they are the same size: both 2-dimensional, or both 3-dimensional.
+    * When an operation uses two vectors of different sizes, the smaller dimension will be
+    * used, any additional values of the longer vector will be ignored.
+    *
+    * You can multiply, divide, or calculate remainder of a vector with a single number. Then,
+    * the same operation will be done on each element of the vector.
+    *
+    * @type {Array<number>} The array of values representing the vector.
+    * @throws Will throw an error if provided no arguments, or if the arguments
+    *         are not all finity numbers
+    */
+    values = [];
+    /**
+    * @private
+    * Check for disabled friendly errors.
+    * This is overridden in the addon function to check the p5 instance.
+    */
+    static friendlyErrorsDisabled() {
+      return true;
+    }
+    constructor(...args) {
+      if (args.length === 0) this._friendlyError("Requires valid arguments.", "p5.Vector");
+      if (typeof args[0] === "function") {
+        this.isPInst = true;
+        this._fromRadians = args.shift();
+        this._toRadians = args.shift();
+      }
+      this.values = args;
+      if (Array.isArray(args)) for (let i = 0; i < args.length; i++) {
+        const v = args[i];
+        if (typeof v !== "number" || !Number.isFinite(v)) {
+          if (!Vector2.friendlyErrorsDisabled()) this._friendlyError("Arguments contain non-finite numbers", "p5.Vector");
+          this.values = [];
+          break;
+        }
+      }
+      else this.values = [];
+      this.isVector = true;
+    }
+    _friendlyError(_e) {
+    }
+    /**
+    * Gets how many dimensions the vector has.
+    *
+    * @returns {Number} The number of dimensions. Can be 1, 2, or 3.
+    */
+    get dimensions() {
+      return this.values.length;
+    }
+    /**
+    * Gets the x component of the vector.
+    *
+    * This method returns the value of the x component of the vector.
+    * Think of the x component as the horizontal position or the first number in the vector.
+    * If the x component is not defined, it will return 0.
+    *
+    * @returns {Number} The x component of the vector. Returns 0 if the value is not defined.
+    */
+    get x() {
+      return this.values[0] || 0;
+    }
+    /**
+    * Retrieves the value at the specified index from the vector.
+    *
+    * This method allows you to get the value of a specific component of the vector
+    * by providing its index. Think of the vector as a list of numbers, where each
+    * number represents a different direction (like x, y, or z). The index is just
+    * the position of the number in that list.
+    *
+    * For example, if you have a vector with values 10, 20, 30 the index 0 would
+    * give you the first value 10, index 1 would give you the second value 20,
+    * and so on.
+    *
+    * @param {Number} index - The position of the value you want to get from the vector.
+    * @returns {Number} The value at the specified position in the vector.
+    * @throws Will throw an error if the index is out of bounds, meaning if you try to
+    *          get a value from a position that doesn't exist in the vector.
+    */
+    getValue(index) {
+      if (index < this.values.length) return this.values[index];
+      else this._friendlyError("The index parameter is trying to set a value outside the bounds of the vector", "p5.Vector.setValue");
+    }
+    /**
+    * Sets the value at the specified index of the vector.
+    *
+    * This method allows you to change a specific component of the vector by providing its index and the new value you want to set.
+    * Think of the vector as a list of numbers, where each number represents a different direction (like x, y, or z).
+    * The index is just the position of the number in that list.
+    *
+    * For example, if you have a vector with values [0, 20, 30], and you want to change the second value (20) to 50,
+    * you would use this method with index 1 (since indexes start at 0) and value 50.
+    *
+    * @param {Number} index - The position in the vector where you want to set the new value.
+    * @param {Number} value - The new value you want to set at the specified position.
+    * @throws Will throw an error if the index is outside the bounds of the vector, meaning if you try to set a value at a position that doesn't exist in the vector.
+    */
+    setValue(index, value) {
+      if (index < this.values.length) this.values[index] = value;
+      else this._friendlyError("The index parameter is trying to set a value outside the bounds of the vector", "p5.Vector.setValue");
+    }
+    /**
+    * Gets the y component of the vector.
+    *
+    * This method returns the value of the y component of the vector.
+    * Think of the y component as the vertical position or the second number in the vector.
+    * If the y component is not defined, it will return 0.
+    *
+    * @returns {Number} The y component of the vector. Returns 0 if the value is not defined.
+    */
+    get y() {
+      return this.values[1] || 0;
+    }
+    /**
+    * Gets the z component of the vector.
+    *
+    * This method returns the value of the z component of the vector.
+    * Think of the z component as the depth or the third number in the vector.
+    * If the z component is not defined, it will return 0.
+    *
+    * @returns {Number} The z component of the vector. Returns 0 if the value is not defined.
+    */
+    get z() {
+      return this.values[2] || 0;
+    }
+    /**
+    * Gets the w component of the vector.
+    *
+    * This method returns the value of the w component of the vector.
+    * Think of the w component as the fourth number in the vector.
+    * If the w component is not defined, it will return 0.
+    *
+    * @returns {Number} The w component of the vector. Returns 0 if the value is not defined.
+    */
+    get w() {
+      return this.values[3] || 0;
+    }
+    /**
+    * Sets the x component of the vector.
+    *
+    * This method allows you to change the x value of the vector.
+    * The x value is the first number in the vector, representing the horizontal position.
+    * By calling this method, you can update the x value to a new number.
+    *
+    * @param {Number} xVal - The new value for the x component.
+    */
+    set x(xVal) {
+      if (this.values.length > 0) this.values[0] = xVal;
+    }
+    /**
+    * Sets the y component of the vector.
+    *
+    * This method allows you to change the y value of the vector.
+    * The y value is the second number in the vector, representing the vertical position.
+    * By calling this method, you can update the y value to a new number.
+    *
+    * @param {Number} yVal - The new value for the y component.
+    */
+    set y(yVal) {
+      if (this.values.length > 1) this.values[1] = yVal;
+    }
+    /**
+    * Sets the z component of the vector.
+    *
+    * This method allows you to change the z value of the vector.
+    * The z value is the third number in the vector, representing the depth or the third dimension.
+    * By calling this method, you can update the z value to a new number.
+    *
+    * @param {Number} zVal - The new value for the z component.
+    */
+    set z(zVal) {
+      if (this.values.length > 2) this.values[2] = zVal;
+    }
+    /**
+    * Sets the w component of the vector.
+    *
+    * This method allows you to change the w value of the vector.
+    * The w value is the fourth number in the vector, representing the fourth dimension.
+    * By calling this method, you can update the w value to a new number.
+    *
+    * @param {Number} wVal - The new value for the w component.
+    */
+    set w(wVal) {
+      if (this.values.length > 3) this.values[3] = wVal;
+    }
+    /**
+    * Returns a string representation of a vector.
+    *
+    * Calling `toString()` is useful for printing vectors to the console while
+    * debugging.
+    *
+    * @return {String} string representation of the vector.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   let v = createVector(20, 30);
+    *
+    *   // Prints 'vector[20, 30, 0]'.
+    *   print(v.toString());
+    * }
+    */
+    toString() {
+      return `vector[${this.values.join(", ")}]`;
+    }
+    /**
+    * Sets the the vector to a new value.
+    *
+    * `set()` can use separate numbers, as in `v.set(1, 2, 3)`, a
+    * <a href="#/p5.Vector">p5.Vector</a> object, as in `v.set(v2)`, or an
+    * array of numbers, as in `v.set([1, 2, 3])`.
+    *
+    * @param {Number} [x] x component of the vector.
+    * @param {Number} [y] y component of the vector.
+    * @param {Number} [z] z component of the vector.
+    * @chainable
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top left.
+    *   let pos = createVector(25, 25);
+    *   point(pos);
+    *
+    *   // Top right.
+    *   // set() with numbers.
+    *   pos.set(75, 25);
+    *   point(pos);
+    *
+    *   // Bottom right.
+    *   // set() with a p5.Vector.
+    *   let p2 = createVector(75, 75);
+    *   pos.set(p2);
+    *   point(pos);
+    *
+    *   // Bottom left.
+    *   // set() with an array.
+    *   let arr = [25, 75];
+    *   pos.set(arr);
+    *   point(pos);
+    *
+    *   describe('Four black dots arranged in a square on a gray background.');
+    * }
+    */
+    /**
+    * @param {p5.Vector|Number[]} value vector to set.
+    * @chainable
+    */
+    set(...args) {
+      if (args[0] instanceof Vector2) this.values = args[0].values.slice();
+      else if (Array.isArray(args[0])) this.values = args[0].map((arg) => arg || 0);
+      else this.values = args.map((arg) => arg || 0);
+      return this;
+    }
+    /**
+    * Returns a copy of the <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * @return {p5.Vector} copy of the <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100 ,100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let pos = createVector(50, 50);
+    *
+    *   // Make a copy.
+    *   let pc = pos.copy();
+    *
+    *   // Draw the point.
+    *   strokeWeight(5);
+    *   point(pc);
+    *
+    *   describe('A black point drawn in the middle of a gray square.');
+    * }
+    */
+    copy() {
+      if (this.isPInst) return new Vector2(this._fromRadians, this._toRadians, ...this.values);
+      else return new Vector2(...this.values);
+    }
+    /**
+    * Adds to a vector's components.
+    *
+    * `add()` can use separate numbers, as in `v.add(1, 2, 3)`,
+    * another <a href="#/p5.Vector">p5.Vector</a> object, as in `v.add(v2)`, or
+    * an array of numbers, as in `v.add([1, 2, 3])`.
+    *
+    * You should add vectors only when they are the same size. When two vectors
+    * of different sizes are added, the smaller dimension will be used, any
+    * additional values of the longer vector will be ignored. For example,
+    * adding `[1, 2, 3]` and `[4, 5]` will result in `[5, 7]`.
+    *
+    * Calling `add()` with no arguments, as in `v.add()`, has no effect.
+    *
+    * This method supports N-dimensional vectors.
+    *
+    * The static version of `add()`, as in `p5.Vector.add(v2, v1)`, returns a new
+    * <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * originals.
+    *
+    * @param  {Number|Array} x   x component of the vector to be added or an array of components.
+    * @param  {Number} [y] y component of the vector to be added.
+    * @param  {Number} [z] z component of the vector to be added.
+    * @chainable
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top left.
+    *   let pos = createVector(25, 25);
+    *   point(pos);
+    *
+    *   // Top right.
+    *   // Add numbers.
+    *   pos.add(50, 0);
+    *   point(pos);
+    *
+    *   // Bottom right.
+    *   // Add a p5.Vector.
+    *   let p2 = createVector(0, 50);
+    *   pos.add(p2);
+    *   point(pos);
+    *
+    *   // Bottom left.
+    *   // Add an array.
+    *   let arr = [-50, 0];
+    *   pos.add(arr);
+    *   point(pos);
+    *
+    *   describe('Four black dots arranged in a square on a gray background.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Top left.
+    *   let p1 = createVector(25, 25);
+    *
+    *   // Center.
+    *   let p2 = createVector(50, 50);
+    *
+    *   // Bottom right.
+    *   // Add p1 and p2.
+    *   let p3 = p5.Vector.add(p1, p2);
+    *
+    *   // Draw the points.
+    *   strokeWeight(5);
+    *   point(p1);
+    *   point(p2);
+    *   point(p3);
+    *
+    *   describe('Three black dots in a diagonal line from top left to bottom right.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows drawn on a gray square. A red arrow extends from the top left corner to the center. A blue arrow extends from the tip of the red arrow. A purple arrow extends from the origin to the tip of the blue arrow.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *
+    *   // Draw the red arrow.
+    *   let v1 = createVector(50, 50);
+    *   drawArrow(origin, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   let v2 = createVector(-30, 20);
+    *   drawArrow(v1, v2, 'blue');
+    *
+    *   // Purple arrow.
+    *   let v3 = p5.Vector.add(v1, v2);
+    *   drawArrow(origin, v3, 'purple');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {p5.Vector|Number[]} value The vector to add
+    * @chainable
+    */
+    add(args) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, args);
+      shrinkToDimension(this.values, minDimension);
+      for (let i = 0; i < this.values.length; i++) this.values[i] += args[i];
+      return this;
+    }
+    /**
+    * Performs modulo (remainder) division with a vector's components.
+    *
+    * `rem()` can use separate numbers, as in `v.rem(1, 2, 3)`,
+    * another <a href="#/p5.Vector">p5.Vector</a> object, as in `v.rem(v2)`, or
+    * an array of numbers, as in `v.rem([1, 2, 3])`.
+    *
+    * If only one value is provided, as in `v.rem(2)`, then all the components
+    * will be set to their values modulo 2. Calling `rem()` with no
+    * arguments, as in `v.rem()`, has no effect.
+    *
+    * You should modulo vectors only when they are the same size. When two
+    * vectors of different sizes are used, the smaller dimension will be
+    * used, any additional values of the longer vector will be ignored.
+    * For example, taking `[3, 6, 9]` modulo `[2, 4]` will result in `[1, 2]`.
+    *
+    * The static version of `rem()`, as in `p5.Vector.rem(v2, v1)`, returns a
+    * new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * originals.
+    *
+    * @param {Number} x x component of divisor vector.
+    * @param {Number} y y component of divisor vector.
+    * @param {Number} z z component of divisor vector.
+    * @chainable
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(3, 4, 5);
+    *
+    *   // Divide numbers.
+    *   v.rem(2);
+    *
+    *   // Prints 'p5.Vector Object : [1, 0, 1]'.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(3, 4, 5);
+    *
+    *   // Divide numbers.
+    *   v.rem(2, 3);
+    *
+    *   // Prints 'p5.Vector Object : [1, 1, 5]'.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(3, 4, 5);
+    *
+    *   // Divide numbers.
+    *   v.rem(2, 3, 4);
+    *
+    *   // Prints 'p5.Vector Object : [1, 1, 1]'.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(3, 4, 5);
+    *   let v2 = createVector(2, 3, 4);
+    *
+    *   // Divide a p5.Vector.
+    *   v1.rem(v2);
+    *
+    *   // Prints 'p5.Vector Object : [1, 1, 1]'.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(3, 4, 5);
+    *
+    *   // Divide an array.
+    *   let arr = [2, 3, 4];
+    *   v.rem(arr);
+    *
+    *   // Prints 'p5.Vector Object : [1, 1, 1]'.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(3, 4, 5);
+    *   let v2 = createVector(2, 3, 4);
+    *
+    *   // Divide without modifying the original vectors.
+    *  let v3 = p5.Vector.rem(v1, v2);
+    *
+    *   // Prints 'p5.Vector Object : [1, 1, 1]'.
+    *   print(v3.toString());
+    * }
+    */
+    /**
+    * @param {p5.Vector | Number[]}  value  divisor vector.
+    * @chainable
+    */
+    rem(args) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, args);
+      shrinkToDimension(this.values, minDimension);
+      if (Array.isArray(args)) {
+        for (let i = 0; i < this.values.length; i++) if (Math.abs(args[i]) > 0) this.values[i] = this.values[i] % args[i];
+      } else if (Math.abs(args) > 0) for (let i = 0; i < this.values.length; i++) this.values[i] = this.values[i] % args;
+      return this;
+    }
+    /**
+    * Subtracts from a vector's components.
+    *
+    * `sub()` can use separate numbers, as in `v.sub(1, 2, 3)`, another
+    * <a href="#/p5.Vector">p5.Vector</a> object, as in `v.sub(v2)`, or an array
+    * of numbers, as in `v.sub([1, 2, 3])`.
+    *
+    * Calling `sub()` with no arguments, as in `v.sub()`, has no effect.
+    *
+    * You should subtract vectors only when they are the same size. When two
+    * vectors of different sizes are used, the smaller dimension will be
+    * used, any additional values of the longer vector will be ignored.
+    * For example, subtracting `[1, 2]` from `[3, 5, 7]` will result in `[2, 3]`.
+    *
+    * The static version of `sub()`, as in `p5.Vector.sub(v2, v1)`, returns a new
+    * <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * originals.
+    *
+    * @param  {Number} x   x component of the vector to subtract.
+    * @param  {Number} [y] y component of the vector to subtract.
+    * @param  {Number} [z] z component of the vector to subtract.
+    * @chainable
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Bottom right.
+    *   let pos = createVector(75, 75);
+    *   point(pos);
+    *
+    *   // Top right.
+    *   // Subtract numbers.
+    *   pos.sub(0, 50);
+    *   point(pos);
+    *
+    *   // Top left.
+    *   // Subtract a p5.Vector.
+    *   let p2 = createVector(50, 0);
+    *   pos.sub(p2);
+    *   point(pos);
+    *
+    *   // Bottom left.
+    *   // Subtract an array.
+    *   let arr = [0, -50];
+    *   pos.sub(arr);
+    *   point(pos);
+    *
+    *   describe('Four black dots arranged in a square on a gray background.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let p1 = createVector(75, 75);
+    *   let p2 = createVector(50, 50);
+    *
+    *   // Subtract with modifying the original vectors.
+    *   let p3 = p5.Vector.sub(p1, p2);
+    *
+    *   // Draw the points.
+    *   strokeWeight(5);
+    *   point(p1);
+    *   point(p2);
+    *   point(p3);
+    *
+    *   describe('Three black dots in a diagonal line from top left to bottom right.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows drawn on a gray square. A red and a blue arrow extend from the top left. A purple arrow extends from the tip of the red arrow to the tip of the blue arrow.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *
+    *   // Draw the red arrow.
+    *   let v1 = createVector(50, 50);
+    *   drawArrow(origin, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   let v2 = createVector(20, 70);
+    *   drawArrow(origin, v2, 'blue');
+    *
+    *   // Purple arrow.
+    *   let v3 = p5.Vector.sub(v2, v1);
+    *   drawArrow(v1, v3, 'purple');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {p5.Vector|Number[]} value the vector to subtract
+    * @chainable
+    */
+    sub(args) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, args);
+      shrinkToDimension(this.values, minDimension);
+      for (let i = 0; i < this.values.length; i++) this.values[i] -= args[i];
+      return this;
+    }
+    /**
+    * Multiplies a vector's components.
+    *
+    * `mult()` can use separate numbers, as in `v.mult(1, 2, 3)`, another
+    * <a href="#/p5.Vector">p5.Vector</a> object, as in `v.mult(v2)`, or an array
+    * of numbers, as in `v.mult([1, 2, 3])`.
+    *
+    * If only one value is provided, as in `v.mult(2)`, then all the components
+    * will be multiplied by 2. Calling `mult()` with no arguments, as in `v.mult()`, has
+    * no effect.
+    *
+    * You should multiply vectors only when they are the same size. When two
+    * vectors of different sizes are multiplied, the smaller dimension will be
+    * used, any additional values of the longer vector will be ignored.
+    * For example, multiplying `[1, 2, 3]` by `[4, 5]` will result in `[4, 10]`.
+    *
+    * The static version of `mult()`, as in `p5.Vector.mult(v, 2)`, returns a new
+    * <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * originals.
+    *
+    * @param  {Number} n The number to multiply with the vector
+    * @chainable
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top-left.
+    *   let p = createVector(25, 25);
+    *   point(p);
+    *
+    *   // Center.
+    *   // Multiply all components by 2.
+    *   p.mult(2);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   strokeWeight(5);
+    *
+    *   // Top-left.
+    *   let p = createVector(25, 25);
+    *   point(p);
+    *
+    *   // Bottom-right.
+    *   // Multiply p.x * 2 and p.y * 3
+    *   p.mult(2, 3);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top-left.
+    *   let p = createVector(25, 25);
+    *   point(p);
+    *
+    *   // Bottom-right.
+    *   // Multiply p.x * 2 and p.y * 3
+    *   let arr = [2, 3];
+    *   p.mult(arr);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top-left.
+    *   let p = createVector(25, 25);
+    *   point(p);
+    *
+    *   // Bottom-right.
+    *   // Multiply p.x * p2.x and p.y * p2.y
+    *   let p2 = createVector(2, 3);
+    *   p.mult(p2);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Top-left.
+    *   let p = createVector(25, 25);
+    *   point(p);
+    *
+    *   // Bottom-right.
+    *   // Create a new p5.Vector with
+    *   // p3.x = p.x * p2.x
+    *   // p3.y = p.y * p2.y
+    *   let p2 = createVector(2, 3);
+    *   let p3 = p5.Vector.mult(p, p2);
+    *   point(p3);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Two arrows extending from the top left corner. The blue arrow is twice the length of the red arrow.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *
+    *   // Draw the red arrow.
+    *   let v1 = createVector(25, 25);
+    *   drawArrow(origin, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   let v2 = p5.Vector.mult(v1, 2);
+    *   drawArrow(origin, v2, 'blue');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {Number} x number to multiply with the x component of the vector.
+    * @param  {Number} y number to multiply with the y component of the vector.
+    * @param  {Number} [z] number to multiply with the z component of the vector.
+    * @chainable
+    */
+    /**
+    * @param  {Number[]} arr array to multiply with the components of the vector.
+    * @chainable
+    */
+    /**
+    * @param  {p5.Vector} v vector to multiply with the components of the original vector.
+    * @chainable
+    */
+    mult(args) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, args);
+      shrinkToDimension(this.values, minDimension);
+      if (Array.isArray(args)) for (let i = 0; i < this.values.length; i++) this.values[i] *= args[i];
+      else for (let i = 0; i < this.values.length; i++) this.values[i] *= args;
+      return this;
+    }
+    /**
+    * Divides a vector's components.
+    *
+    * `div()` can use separate numbers, as in `v.div(1, 2, 3)`, another
+    * <a href="#/p5.Vector">p5.Vector</a> object, as in `v.div(v2)`, or an array
+    * of numbers, as in `v.div([1, 2, 3])`.
+    *
+    * If only one value is provided, as in `v.div(2)`, then all the components
+    * will be divided by 2. Calling `div()` with no arguments, as in `v.div()`, has
+    * no effect.
+    *
+    * You should divide vectors only when they are the same size. When two
+    * vectors of different sizes are divided, the smaller dimension will be
+    * used, any additional values of the longer vector will be ignored.
+    * For example, dividing `[8, 12, 21]` by `[2, 3]` will result in `[4, 4]`.
+    *
+    * The static version of `div()`, as in `p5.Vector.div(v, 2)`, returns a new
+    * <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * originals.
+    *
+    * @param  {Number}    n The number to divide the vector by
+    * @chainable
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Center.
+    *   let p = createVector(50, 50);
+    *   point(p);
+    *
+    *   // Top-left.
+    *   // Divide p.x / 2 and p.y / 2
+    *   p.div(2);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Bottom-right.
+    *   let p = createVector(50, 75);
+    *   point(p);
+    *
+    *   // Top-left.
+    *   // Divide p.x / 2 and p.y / 3
+    *   p.div(2, 3);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Bottom-right.
+    *   let p = createVector(50, 75);
+    *   point(p);
+    *
+    *   // Top-left.
+    *   // Divide p.x / 2 and p.y / 3
+    *   let arr = [2, 3];
+    *   p.div(arr);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Bottom-right.
+    *   let p = createVector(50, 75);
+    *   point(p);
+    *
+    *   // Top-left.
+    *   // Divide p.x / 2 and p.y / 3
+    *   let p2 = createVector(2, 3);
+    *   p.div(p2);
+    *   point(p);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Style the points.
+    *   strokeWeight(5);
+    *
+    *   // Bottom-right.
+    *   let p = createVector(50, 75);
+    *   point(p);
+    *
+    *   // Top-left.
+    *   // Create a new p5.Vector with
+    *   // p3.x = p.x / p2.x
+    *   // p3.y = p.y / p2.y
+    *   let p2 = createVector(2, 3);
+    *   let p3 = p5.Vector.div(p, p2);
+    *   point(p3);
+    *
+    *   describe('Two black dots drawn on a gray square. One dot is in the top left corner and the other is in the bottom center.');
+    * }
+    *
+    * @example
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *
+    *   // Draw the red arrow.
+    *   let v1 = createVector(50, 50);
+    *   drawArrow(origin, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   let v2 = p5.Vector.div(v1, 2);
+    *   drawArrow(origin, v2, 'blue');
+    *
+    *   describe('Two arrows extending from the top left corner. The blue arrow is half the length of the red arrow.');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {Number} x number to divide with the x component of the vector.
+    * @param  {Number} y number to divide with the y component of the vector.
+    * @param  {Number} [z] number to divide with the z component of the vector.
+    * @chainable
+    */
+    /**
+    * @param  {Number[]} arr array to divide the components of the vector by.
+    * @chainable
+    */
+    /**
+    * @param  {p5.Vector} v vector to divide the components of the original vector by.
+    * @chainable
+    */
+    div(args) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, args);
+      if (Array.isArray(args)) {
+        for (let i = 0; i < minDimension; i++) if (typeof args[i] !== "number" || args[i] === 0) {
+          if (!this.friendlyErrorsDisabled()) console.warn("p5.Vector.prototype.div", "Arguments contain components that are 0");
+          return this;
+        }
+      } else if (typeof args !== "number" || args === 0) {
+        if (!this.friendlyErrorsDisabled()) console.warn("p5.Vector.prototype.div", "Arguments contain components that are 0");
+        return this;
+      }
+      shrinkToDimension(this.values, minDimension);
+      if (Array.isArray(args)) for (let i = 0; i < this.values.length; i++) this.values[i] /= args[i];
+      else for (let i = 0; i < this.values.length; i++) this.values[i] /= args;
+      return this;
+    }
+    /**
+    * Calculates the magnitude (length) of the vector.
+    *
+    * Use <a href="#/p5/mag">mag()</a> to calculate the magnitude of a 2D vector
+    * using components as in `mag(x, y)`.
+    *
+    * @return {Number} magnitude of the vector.
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let p = createVector(30, 40);
+    *
+    *   // Draw a line from the origin.
+    *   line(0, 0, p.x, p.y);
+    *
+    *   // Style the text.
+    *   textAlign(CENTER);
+    *   textSize(16);
+    *
+    *   // Display the vector's magnitude.
+    *   let m = p.mag();
+    *   text(m, p.x, p.y);
+    *
+    *   describe('A diagonal black line extends from the top left corner of a gray square. The number 50 is written at the end of the line.');
+    * }
+    */
+    mag() {
+      let sum = 0;
+      for (let i = 0; i < this.values.length; i++) {
+        const component = this.values[i];
+        sum += component * component;
+      }
+      return Math.sqrt(sum);
+    }
+    /**
+    * Calculates the magnitude (length) of the vector squared.
+    *
+    * @return {Number} squared magnitude of the vector.
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let p = createVector(30, 40);
+    *
+    *   // Draw a line from th
+    * e origin.
+    *   line(0, 0, p.x, p.y);
+    *
+    *   // Style the text.
+    *   textAlign(CENTER);
+    *   textSize(16);
+    *
+    *   // Display the vector's magnitude squared.
+    *   let m = p.magSq();
+    *   text(m, p.x, p.y);
+    *
+    *   describe('A diagonal black line extends from the top left corner of a gray square. The number 2500 is written at the end of the line.');
+    * }
+    */
+    magSq() {
+      let sum = 0;
+      for (let i = 0; i < this.values.length; i++) {
+        const component = this.values[i];
+        sum += component * component;
+      }
+      return sum;
+    }
+    /**
+    * Calculates the dot product of two vectors.
+    *
+    * The dot product is a number that describes the overlap between two vectors.
+    * Visually, the dot product can be thought of as the "shadow" one vector
+    * casts on another. The dot product's magnitude is largest when two vectors
+    * point in the same or opposite directions. Its magnitude is 0 when two
+    * vectors form a right angle.
+    *
+    * The version of `dot()` with one parameter interprets it as another
+    * <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * The version of `dot()` with multiple parameters interprets them as the
+    * `x`, `y`, and `z` components of another vector.
+    *
+    * The static version of `dot()`, as in `p5.Vector.dot(v1, v2)`, is the same
+    * as calling `v1.dot(v2)`.
+    *
+    * @param  {Number} x   x component of the vector.
+    * @param  {Number} [y] y component of the vector.
+    * @param  {Number} [z] z component of the vector.
+    * @return {Number}     dot product.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(3, 4);
+    *   let v2 = createVector(3, 0);
+    *
+    *   // Calculate the dot product.
+    *   let dp = v1.dot(v2);
+    *
+    *   // Prints "9" to the console.
+    *   print(dp);
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(1, 0);
+    *   let v2 = createVector(0, 1);
+    *
+    *   // Calculate the dot product.
+    *   let dp = p5.Vector.dot(v1, v2);
+    *
+    *   // Prints "0" to the console.
+    *   print(dp);
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Two arrows drawn on a gray square. A black arrow points to the right and a red arrow follows the mouse. The text "v1 • v2 = something" changes as the mouse moves.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   // Center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Draw the black arrow.
+    *   let v1 = createVector(30, 0);
+    *   drawArrow(v0, v1, 'black');
+    *
+    *   // Draw the red arrow.
+    *   let v2 = createVector(mouseX - 50, mouseY - 50);
+    *   drawArrow(v0, v2, 'red');
+    *
+    *   // Display the dot product.
+    *   let dp = v2.dot(v1);
+    *   text(`v2 • v1 = ${dp}`, 10, 20);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {p5.Vector} v <a href="#/p5.Vector">p5.Vector</a> to be dotted.
+    * @return {Number}
+    */
+    dot(...args) {
+      let vals = args;
+      if (args[0] instanceof Vector2) vals = args[0].values;
+      const minDimension = prioritizeSmallerDimension(this.dimensions, vals);
+      let sum = 0;
+      for (let i = 0; i < minDimension; i++) sum += this.values[i] * vals[i];
+      return sum;
+    }
+    /**
+    * Calculates the cross product of two vectors.
+    *
+    * The cross product is a vector that points straight out of the plane created
+    * by two vectors. The cross product's magnitude is the area of the parallelogram
+    * formed by the original two vectors.
+    *
+    * The cross product is defined on 3-dimensional vectors, and will use the `x`, `y`,
+    * and `z` components. This method should only be used with 3D vectors.
+    *
+    * The static version of `cross()`, as in `p5.Vector.cross(v1, v2)`, is the same
+    * as calling `v1.cross(v2)`.
+    *
+    * @param  {p5.Vector} v <a href="#/p5.Vector">p5.Vector</a> to be crossed.
+    * @return {p5.Vector}   cross product as a <a href="#/p5.Vector">p5.Vector</a>.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(1, 0);
+    *   let v2 = createVector(3, 4);
+    *
+    *   // Calculate the cross product.
+    *   let cp = v1.cross(v2);
+    *
+    *   // Prints "p5.Vector Object : [0, 0, 4]" to the console.
+    *   print(cp.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(1, 0);
+    *   let v2 = createVector(3, 4);
+    *
+    *   // Calculate the cross product.
+    *   let cp = p5.Vector.cross(v1, v2);
+    *
+    *   // Prints "p5.Vector Object : [0, 0, 4]" to the console.
+    *   print(cp.toString());
+    * }
+    */
+    cross(v) {
+      const x = this.y * v.z - this.z * v.y;
+      const y = this.z * v.x - this.x * v.z;
+      const z = this.x * v.y - this.y * v.x;
+      if (this.isPInst) return new Vector2(this._fromRadians, this._toRadians, x, y, z);
+      else return new Vector2(x, y, z);
+    }
+    /**
+    * Calculates the distance between two points represented by vectors.
+    *
+    * A point's coordinates can be represented by the components of a vector
+    * that extends from the origin to the point.
+    *
+    * The static version of `dist()`, as in `p5.Vector.dist(v1, v2)`, is the same
+    * as calling `v1.dist(v2)`.
+    *
+    * Use <a href="#/p5/dist">dist()</a> to calculate the distance between points
+    * using coordinates as in `dist(x1, y1, x2, y2)`.
+    *
+    * @submodule p5.Vector
+    * @param  {p5.Vector} v x, y, and z coordinates of a <a href="#/p5.Vector">p5.Vector</a>.
+    * @return {Number}      distance.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(1, 0);
+    *   let v2 = createVector(0, 1);
+    *
+    *   // Calculate the distance between them.
+    *   let d = v1.dist(v2);
+    *
+    *   // Prints "1.414..." to the console.
+    *   print(d);
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v1 = createVector(1, 0);
+    *   let v2 = createVector(0, 1);
+    *
+    *   // Calculate the distance between them.
+    *   let d = p5.Vector.dist(v1, v2);
+    *
+    *   // Prints "1.414..." to the console.
+    *   print(d);
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows drawn on a gray square. A red and a blue arrow extend from the top left. A purple arrow extends from the tip of the red arrow to the tip of the blue arrow. The number 36 is written in black near the purple arrow.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *
+    *   // Draw the red arrow.
+    *   let v1 = createVector(50, 50);
+    *   drawArrow(origin, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   let v2 = createVector(20, 70);
+    *   drawArrow(origin, v2, 'blue');
+    *
+    *   // Purple arrow.
+    *   let v3 = p5.Vector.sub(v2, v1);
+    *   drawArrow(v1, v3, 'purple');
+    *
+    *   // Style the text.
+    *   textAlign(CENTER);
+    *
+    *   // Display the magnitude. The same as floor(v3.mag());
+    *   let m = floor(p5.Vector.dist(v1, v2));
+    *   text(m, 50, 75);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    dist(v) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, v.values);
+      let sum = 0;
+      for (let i = 0; i < minDimension; i++) {
+        const component = this.values[i] - v.values[i];
+        sum += component * component;
+      }
+      return Math.sqrt(sum);
+    }
+    /**
+    * Scales the components of a <a href="#/p5.Vector">p5.Vector</a> object so
+    * that its magnitude is 1.
+    *
+    * The static version of `normalize()`,  as in `p5.Vector.normalize(v)`,
+    * returns a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change
+    * the original.
+    *
+    * @return {p5.Vector} normalized <a href="#/p5.Vector">p5.Vector</a>.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector.
+    *   let v = createVector(10, 20, 2);
+    *
+    *   // Normalize.
+    *   v.normalize();
+    *
+    *   // Prints "p5.Vector Object : [0.445..., 0.890..., 0.089...]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector.
+    *   let v0 = createVector(10, 20, 2);
+    *
+    *   // Create a normalized copy.
+    *   let v1 = p5.Vector.normalize(v0);
+    *
+    *   // Prints "p5.Vector Object : [10, 20, 2]" to the console.
+    *   print(v0.toString());
+    *   // Prints "p5.Vector Object : [0.445..., 0.890..., 0.089...]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe("A red and blue arrow extend from the center of a circle. Both arrows follow the mouse, but the blue arrow's length is fixed to the circle's radius.");
+    * }
+    *
+    * function draw() {
+    *   background(240);
+    *
+    *   // Vector to the center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Vector from the center to the mouse.
+    *   let v1 = createVector(mouseX - 50, mouseY - 50);
+    *
+    *   // Circle's radius.
+    *   let r = 25;
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   v1.normalize();
+    *   drawArrow(v0, v1.mult(r), 'blue');
+    *
+    *   // Draw the circle.
+    *   noFill();
+    *   circle(50, 50, r * 2);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    normalize() {
+      const len = this.mag();
+      if (len !== 0) this.mult(1 / len);
+      return this;
+    }
+    /**
+    * Limits a vector's magnitude to a maximum value.
+    *
+    * The static version of `limit()`, as in `p5.Vector.limit(v, 5)`, returns a
+    * new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * original.
+    *
+    * @param  {Number}    max maximum magnitude for the vector.
+    * @chainable
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(10, 20, 2);
+    *
+    *   // Limit its magnitude.
+    *   v.limit(5);
+    *
+    *   // Prints "p5.Vector Object : [2.227..., 4.454..., 0.445...]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(10, 20, 2);
+    *
+    *   // Create a copy an limit its magintude.
+    *   let v1 = p5.Vector.limit(v0, 5);
+    *
+    *   // Prints "p5.Vector Object : [2.227..., 4.454..., 0.445...]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe("A red and blue arrow extend from the center of a circle. Both arrows follow the mouse, but the blue arrow never crosses the circle's edge.");
+    * }
+    * function draw() {
+    *   background(240);
+    *
+    *   // Vector to the center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Vector from the center to the mouse.
+    *   let v1 = createVector(mouseX - 50, mouseY - 50);
+    *
+    *   // Circle's radius.
+    *   let r = 25;
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v1.limit(r), 'blue');
+    *
+    *   // Draw the circle.
+    *   noFill();
+    *   circle(50, 50, r * 2);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    limit(max) {
+      const mSq = this.magSq();
+      if (mSq > max * max) this.div(Math.sqrt(mSq)).mult(max);
+      return this;
+    }
+    /**
+    * Sets a vector's magnitude to a given value.
+    *
+    * The static version of `setMag()`, as in `p5.Vector.setMag(v, 10)`, returns
+    * a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change the
+    * original.
+    *
+    * @param  {Number}    len new length for this vector.
+    * @chainable
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(3, 4, 0);
+    *
+    *   // Prints "5" to the console.
+    *   print(v.mag());
+    *
+    *   // Set its magnitude to 10.
+    *   v.setMag(10);
+    *
+    *   // Prints "p5.Vector Object : [6, 8, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(3, 4, 0);
+    *
+    *   // Create a copy with a magnitude of 10.
+    *   let v1 = p5.Vector.setMag(v0, 10);
+    *
+    *   // Prints "5" to the console.
+    *   print(v0.mag());
+    *
+    *   // Prints "p5.Vector Object : [6, 8, 0]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Two arrows extend from the top left corner of a square toward its center. The red arrow reaches the center and the blue arrow only extends part of the way.');
+    * }
+    *
+    * function draw() {
+    *   background(240);
+    *
+    *   let origin = createVector(0, 0);
+    *   let v = createVector(50, 50);
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(origin, v, 'red');
+    *
+    *   // Set v's magnitude to 30.
+    *   v.setMag(30);
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(origin, v, 'blue');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    setMag(n) {
+      return this.normalize().mult(n);
+    }
+    /**
+    * Calculates the angle a 2D vector makes with the positive x-axis.
+    *
+    * By convention, the positive x-axis has an angle of 0. Angles increase in
+    * the clockwise direction.
+    *
+    * If the vector was created with
+    * <a href="#/p5/createVector">createVector()</a>, `heading()` returns angles
+    * in the units of the current <a href="#/p5/angleMode">angleMode()</a>.
+    *
+    * The static version of `heading()`, as in `p5.Vector.heading(v)`, works the
+    * same way.
+    *
+    * @return {Number} angle of rotation.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 1);
+    *
+    *   // Prints "0.785..." to the console.
+    *   print(v.heading());
+    *
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Prints "45" to the console.
+    *   print(v.heading());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 1);
+    *
+    *   // Prints "0.785..." to the console.
+    *   print(p5.Vector.heading(v));
+    *
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Prints "45" to the console.
+    *   print(p5.Vector.heading(v));
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('A black arrow extends from the top left of a square to its center. The text "Radians: 0.79" and "Degrees: 45" is written near the tip of the arrow.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   let origin = createVector(0, 0);
+    *   let v = createVector(50, 50);
+    *
+    *   // Draw the black arrow.
+    *   drawArrow(origin, v, 'black');
+    *
+    *   // Use radians.
+    *   angleMode(RADIANS);
+    *
+    *   // Display the heading in radians.
+    *   let h = round(v.heading(), 2);
+    *   text(`Radians: ${h}`, 20, 70);
+    *
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Display the heading in degrees.
+    *   h = v.heading();
+    *   text(`Degrees: ${h}`, 20, 85);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    heading() {
+      const h = Math.atan2(this.y, this.x);
+      if (this.isPInst) return this._fromRadians(h);
+      return h;
+    }
+    /**
+    * Rotates a 2D vector to a specific angle without changing its magnitude.
+    *
+    * By convention, the positive x-axis has an angle of 0. Angles increase in
+    * the clockwise direction.
+    *
+    * If the vector was created with
+    * <a href="#/p5/createVector">createVector()</a>, `setHeading()` uses
+    * the units of the current <a href="#/p5/angleMode">angleMode()</a>.
+    *
+    * @param  {Number}    angle angle of rotation.
+    * @chainable
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(0, 1);
+    *
+    *   // Prints "1.570..." to the console.
+    *   print(v.heading());
+    *
+    *   // Point to the left.
+    *   v.setHeading(PI);
+    *
+    *   // Prints "3.141..." to the console.
+    *   print(v.heading());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Create a p5.Vector object.
+    *   let v = createVector(0, 1);
+    *
+    *   // Prints "90" to the console.
+    *   print(v.heading());
+    *
+    *   // Point to the left.
+    *   v.setHeading(180);
+    *
+    *   // Prints "180" to the console.
+    *   print(v.heading());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Two arrows extend from the center of a gray square. The red arrow points to the right and the blue arrow points down.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(50, 50);
+    *   let v1 = createVector(30, 0);
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Point down.
+    *   v1.setHeading(HALF_PI);
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v1, 'blue');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    setHeading(a) {
+      if (this.dimensions < 2 || this.values instanceof Array && this.values.slice(2).some((v) => v !== 0)) {
+        this._friendlyError("p5.Vector.setHeading() only supports 2D vectors (z === 0). For 3D or higher-dimensional vectors, use rotate() or another appropriate method instead.", "p5.Vector.setHeading");
+        return this;
+      }
+      const m = this.mag();
+      this.x = m * Math.cos(a);
+      this.y = m * Math.sin(a);
+      return this;
+    }
+    /**
+    * Rotates a 2D vector by an angle without changing its magnitude.
+    *
+    * By convention, the positive x-axis has an angle of 0. Angles increase in
+    * the clockwise direction.
+    *
+    * If the vector was created with
+    * <a href="#/p5/createVector">createVector()</a>, `rotate()` uses
+    * the units of the current <a href="#/p5/angleMode">angleMode()</a>.
+    *
+    * The static version of `rotate()`, as in `p5.Vector.rotate(v, PI)`,
+    * returns a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change
+    * the original.
+    *
+    * @param  {Number}    angle angle of rotation.
+    * @chainable
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 0);
+    *
+    *   // Prints "p5.Vector Object : [1, 0, 0]" to the console.
+    *   print(v.toString());
+    *
+    *   // Rotate a quarter turn.
+    *   v.rotate(HALF_PI);
+    *
+    *   // Prints "p5.Vector Object : [0, 1, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 0);
+    *
+    *   // Prints "p5.Vector Object : [1, 0, 0]" to the console.
+    *   print(v.toString());
+    *
+    *   // Rotate a quarter turn.
+    *   v.rotate(90);
+    *
+    *   // Prints "p5.Vector Object : [0, 1, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(1, 0);
+    *
+    *   // Create a rotated copy.
+    *   let v1 = p5.Vector.rotate(v0, HALF_PI);
+    *
+    *   // Prints "p5.Vector Object : [1, 0, 0]" to the console.
+    *   print(v0.toString());
+    *   // Prints "p5.Vector Object : [0, 1, 0]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(1, 0);
+    *
+    *   // Create a rotated copy.
+    *   let v1 = p5.Vector.rotate(v0, 90);
+    *
+    *   // Prints "p5.Vector Object : [1, 0, 0]" to the console.
+    *   print(v0.toString());
+    *
+    *   // Prints "p5.Vector Object : [0, 1, 0]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * let v0;
+    * let v1;
+    *
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   // Create p5.Vector objects.
+    *   v0 = createVector(50, 50);
+    *   v1 = createVector(30, 0);
+    *
+    *   describe('A black arrow extends from the center of a gray square. The arrow rotates clockwise.');
+    * }
+    *
+    * function draw() {
+    *   background(240);
+    *
+    *   // Rotate v1.
+    *   v1.rotate(0.01);
+    *
+    *   // Draw the black arrow.
+    *   drawArrow(v0, v1, 'black');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    rotate(a) {
+      let newHeading = this.heading() + a;
+      if (this.isPInst) newHeading = this._toRadians(newHeading);
+      const mag = this.mag();
+      this.x = Math.cos(newHeading) * mag;
+      this.y = Math.sin(newHeading) * mag;
+      return this;
+    }
+    /**
+    * Calculates the angle between two vectors.
+    *
+    * The angles returned are signed, which means that
+    * `v1.angleBetween(v2) === -v2.angleBetween(v1)`.
+    *
+    * If the vector was created with
+    * <a href="#/p5/createVector">createVector()</a>, `angleBetween()` returns
+    * angles in the units of the current
+    * <a href="#/p5/angleMode">angleMode()</a>.
+    *
+    * @param  {p5.Vector}    value x, y, and z components of a <a href="#/p5.Vector">p5.Vector</a>.
+    * @return {Number}       angle between the vectors.
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(1, 0);
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "1.570..." to the console.
+    *   print(v0.angleBetween(v1));
+    *
+    *   // Prints "-1.570..." to the console.
+    *   print(v1.angleBetween(v0));
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(1, 0);
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "90" to the console.
+    *   print(v0.angleBetween(v1));
+    *
+    *   // Prints "-90" to the console.
+    *   print(v1.angleBetween(v0));
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(1, 0);
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "1.570..." to the console.
+    *   print(p5.Vector.angleBetween(v0, v1));
+    *
+    *   // Prints "-1.570..." to the console.
+    *   print(p5.Vector.angleBetween(v1, v0));
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(1, 0);
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "90" to the console.
+    *   print(p5.Vector.angleBetween(v0, v1));
+    *
+    *   // Prints "-90" to the console.
+    *   print(p5.Vector.angleBetween(v1, v0));
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Two arrows extend from the center of a gray square. A red arrow points to the right and a blue arrow points down. The text "Radians: 1.57" and "Degrees: 90" is written above the arrows.');
+    * }
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(50, 50);
+    *   let v1 = createVector(30, 0);
+    *   let v2 = createVector(0, 30);
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v2, 'blue');
+    *
+    *   // Use radians.
+    *   angleMode(RADIANS);
+    *
+    *   // Display the angle in radians.
+    *   let angle = round(v1.angleBetween(v2), 2);
+    *   text(`Radians: ${angle}`, 20, 20);
+    *
+    *   // Use degrees.
+    *   angleMode(DEGREES);
+    *
+    *   // Display the angle in degrees.
+    *   angle = round(v1.angleBetween(v2), 2);
+    *   text(`Degrees: ${angle}`, 20, 35);
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    angleBetween(v) {
+      if (this.magSq() * v.magSq() === 0) return NaN;
+      const u = this.cross(v);
+      let angle = Math.atan2(u.mag(), this.dot(v)) * Math.sign(u.z || 1);
+      if (this.isPInst) angle = this._fromRadians(angle);
+      return angle;
+    }
+    /**
+    * Calculates new vector components that are proportionally the
+    * same distance between two vectors.
+    *
+    * `lerp()` can use separate numbers, as in `v.lerp(3, 3, 0.5)`, another
+    * <a href="#/p5.Vector">p5.Vector</a> object, as in `v.lerp(v2, 0.5)`, or an
+    * array of numbers, as in `v.lerp([3, 3], 0.5)`. When using numbers, the last
+    * argument is always the interpolation amount.
+    *
+    * The `amt` parameter is the amount to interpolate between the old vector and
+    * the new vector. 0.0 keeps all components equal to the old vector's, 0.5 is
+    * halfway between, and 1.0 sets all components equal to the new vector's.
+    * Values of `amt` outside the range 0 to 1 are allowed and extrapolate beyond
+    * the target.
+    *
+    * This method supports N-dimensional vectors. You should interpolate vectors
+    * only when they are the same size. When two vectors of different sizes are
+    * used, the smaller dimension will be used, and any additional values of the
+    * longer vector will be ignored.
+    *
+    * The static version of `lerp()`, as in `p5.Vector.lerp(v0, v1, 0.5)`,
+    * returns a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change
+    * the originals.
+    *
+    * @param {...Number} args target vector components followed by the
+    *                         interpolation amount. The last argument is always
+    *                         `amt` (0.0 keeps the old vector, 1.0 the new
+    *                         vector, 0.5 is halfway between).
+    * @chainable
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(1, 1, 1);
+    *   let v1 = createVector(3, 3, 3);
+    *
+    *   // Interpolate.
+    *   v0.lerp(v1, 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v0.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [2, 2, 2]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 1);
+    *
+    *   // Interpolate with numbers. The last argument is the amount.
+    *   v.lerp(3, 3, 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [2, 2]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 1, 1);
+    *
+    *   // Interpolate with an array.
+    *   v.lerp([3, 3, 3], 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [2, 2, 2]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create a p5.Vector object.
+    *   let v = createVector(1, 1, 1);
+    *
+    *   // Interpolate.
+    *   v.lerp(3, 3, 3, 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [2, 2, 2]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(1, 1, 1);
+    *   let v1 = createVector(3, 3, 3);
+    *
+    *   // Interpolate.
+    *   let v2 = p5.Vector.lerp(v0, v1, 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v2.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [2, 2, 2]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(0, 1, 0, 1);
+    *   let v1 = createVector(1, 0, 1, 0);
+    *
+    *   // Interpolate.
+    *   v0.lerp(v1, 0.5);
+    *
+    *   // Display the result.
+    *   textAlign(CENTER, CENTER);
+    *   text(v0.toString(), 0, 0, width, height);
+    *
+    *   describe('The text "p5.Vector Object : [0.5, 0.5, 0.5, 0.5]" written on a gray square.');
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows extend from the center of a gray square. A red arrow points to the right, a blue arrow points down, and a purple arrow points to the bottom right.');
+    * }
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(50, 50);
+    *   let v1 = createVector(30, 0);
+    *   let v2 = createVector(0, 30);
+    *
+    *   // Interpolate.
+    *   let v3 = p5.Vector.lerp(v1, v2, 0.5);
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v2, 'blue');
+    *
+    *   // Draw the purple arrow.
+    *   drawArrow(v0, v3, 'purple');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    /**
+    * @param  {Number[]} arr array to lerp towards.
+    * @param  {Number}    amt
+    * @chainable
+    */
+    /**
+    * @param  {p5.Vector} v  <a href="#/p5.Vector">p5.Vector</a> to lerp toward.
+    * @param  {Number}    amt
+    * @chainable
+    */
+    lerp(values, amt) {
+      const minDimension = prioritizeSmallerDimension(this.dimensions, values);
+      shrinkToDimension(this.values, minDimension);
+      for (let i = 0; i < this.values.length; i++) this.values[i] += (values[i] - this.values[i]) * amt;
+      return this;
+    }
+    /**
+    * Calculates a new heading and magnitude that are between two vectors.
+    *
+    * The `amt` parameter is the amount to interpolate between the old vector and
+    * the new vector. 0.0 keeps the heading and magnitude equal to the old
+    * vector's, 0.5 sets them halfway between, and 1.0 sets the heading and
+    * magnitude equal to the new vector's.
+    *
+    * `slerp()` differs from <a href="#/p5.Vector/lerp">lerp()</a> because
+    * it interpolates magnitude. Calling `v0.slerp(v1, 0.5)` sets `v0`'s
+    * magnitude to a value halfway between its original magnitude and `v1`'s.
+    * Calling `v0.lerp(v1, 0.5)` makes no such guarantee.
+    *
+    * The static version of `slerp()`, as in `p5.Vector.slerp(v0, v1, 0.5)`,
+    * returns a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change
+    * the original.
+    *
+    * @param {p5.Vector} v <a href="#/p5.Vector">p5.Vector</a> to slerp toward.
+    * @param {Number} amt  amount of interpolation between 0.0 (old vector)
+    *                      and 1.0 (new vector). 0.5 is halfway between.
+    * @return {p5.Vector}
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(3, 0);
+    *
+    *   // Prints "3" to the console.
+    *   print(v0.mag());
+    *
+    *   // Prints "0" to the console.
+    *   print(v0.heading());
+    *
+    *   // Create a p5.Vector object.
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "1" to the console.
+    *   print(v1.mag());
+    *
+    *   // Prints "1.570..." to the console.
+    *   print(v1.heading());
+    *
+    *   // Interpolate halfway between v0 and v1.
+    *   v0.slerp(v1, 0.5);
+    *
+    *   // Prints "2" to the console.
+    *   print(v0.mag());
+    *
+    *   // Prints "0.785..." to the console.
+    *   print(v0.heading());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v0 = createVector(3, 0);
+    *
+    *   // Prints "3" to the console.
+    *   print(v0.mag());
+    *
+    *   // Prints "0" to the console.
+    *   print(v0.heading());
+    *
+    *   // Create a p5.Vector object.
+    *   let v1 = createVector(0, 1);
+    *
+    *   // Prints "1" to the console.
+    *   print(v1.mag());
+    *
+    *   // Prints "1.570..." to the console.
+    *   print(v1.heading());
+    *
+    *   // Create a p5.Vector that's halfway between v0 and v1.
+    *   let v3 = p5.Vector.slerp(v0, v1, 0.5);
+    *
+    *   // Prints "2" to the console.
+    *   print(v3.mag());
+    *
+    *   // Prints "0.785..." to the console.
+    *   print(v3.heading());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows extend from the center of a gray square. A red arrow points to the right, a blue arrow points to the left, and a purple arrow points down.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(50, 50);
+    *   let v1 = createVector(20, 0);
+    *   let v2 = createVector(-40, 0);
+    *
+    *   // Create a p5.Vector that's halfway between v1 and v2.
+    *   let v3 = p5.Vector.slerp(v1, v2, 0.5);
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v2, 'blue');
+    *
+    *   // Draw the purple arrow.
+    *   drawArrow(v0, v3, 'purple');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    slerp(v, amt) {
+      if (amt === 0) return this;
+      if (amt === 1) return this.set(v);
+      const selfMag = this.mag();
+      const vMag = v.mag();
+      if (selfMag * vMag === 0) {
+        this.mult(1 - amt).add(v.x * amt, v.y * amt, v.z * amt);
+        return this;
+      }
+      const axis = this.cross(v);
+      const axisMag = axis.mag();
+      const theta = Math.atan2(axisMag, this.dot(v));
+      if (axisMag > 0) {
+        axis.x /= axisMag;
+        axis.y /= axisMag;
+        axis.z /= axisMag;
+      } else if (theta < Math.PI * 0.5) {
+        this.mult(1 - amt).add(v.x * amt, v.y * amt, v.z * amt);
+        return this;
+      } else if (this.z === 0 && v.z === 0) axis.set(0, 0, 1);
+      else if (this.x !== 0) axis.set(this.y, -this.x, 0).normalize();
+      else axis.set(1, 0, 0);
+      const ey = axis.cross(this);
+      const lerpedMagFactor = 1 - amt + amt * vMag / selfMag;
+      const cosMultiplier = lerpedMagFactor * Math.cos(amt * theta);
+      const sinMultiplier = lerpedMagFactor * Math.sin(amt * theta);
+      this.x = this.x * cosMultiplier + ey.x * sinMultiplier;
+      this.y = this.y * cosMultiplier + ey.y * sinMultiplier;
+      this.z = this.z * cosMultiplier + ey.z * sinMultiplier;
+      return this;
+    }
+    /**
+    * Reflects a vector about a line in 2D or a plane in 3D.
+    *
+    * The orientation of the line or plane is described by a normal vector that
+    * points away from the shape.
+    *
+    * The static version of `reflect()`, as in `p5.Vector.reflect(v, n)`,
+    * returns a new <a href="#/p5.Vector">p5.Vector</a> object and doesn't change
+    * the original.
+    *
+    * @param  {p5.Vector} surfaceNormal  <a href="#/p5.Vector">p5.Vector</a>
+    *                                    to reflect about.
+    * @chainable
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a normal vector.
+    *   let n = createVector(0, 1);
+    *   // Create a vector to reflect.
+    *   let v = createVector(4, 6);
+    *
+    *   // Reflect v about n.
+    *   v.reflect(n);
+    *
+    *   // Prints "p5.Vector Object : [4, -6, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a normal vector.
+    *   let n = createVector(0, 1);
+    *
+    *   // Create a vector to reflect.
+    *   let v0 = createVector(4, 6);
+    *
+    *   // Create a reflected vector.
+    *   let v1 = p5.Vector.reflect(v0, n);
+    *
+    *   // Prints "p5.Vector Object : [4, -6, 0]" to the console.
+    *   print(v1.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('Three arrows extend from the center of a gray square with a vertical line down its middle. A black arrow points to the right, a blue arrow points to the bottom left, and a red arrow points to the bottom right.');
+    * }
+    * function draw() {
+    *   background(200);
+    *
+    *   // Draw a vertical line.
+    *   line(50, 0, 50, 100);
+    *
+    *   // Create a normal vector.
+    *   let n = createVector(1, 0);
+    *
+    *   // Center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Create a vector to reflect.
+    *   let v1 = createVector(30, 40);
+    *
+    *   // Create a reflected vector.
+    *   let v2 = p5.Vector.reflect(v1, n);
+    *
+    *   // Scale the normal vector for drawing.
+    *   n.setMag(30);
+    *
+    *   // Draw the black arrow.
+    *   drawArrow(v0, n, 'black');
+    *
+    *   // Draw the red arrow.
+    *   drawArrow(v0, v1, 'red');
+    *
+    *   // Draw the blue arrow.
+    *   drawArrow(v0, v2, 'blue');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    reflect(surfaceNormal) {
+      const surfaceNormalCopy = Vector2.normalize(surfaceNormal);
+      return this.sub(surfaceNormalCopy.mult(2 * this.dot(surfaceNormalCopy)));
+    }
+    /**
+    * Returns the vector's components as an array of numbers.
+    *
+    * @return {Number[]} array with the vector's components.
+    * @deprecated To retrieve vector components, use `v.values`
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = createVector(20, 30);
+    *
+    *   // Prints "[20, 30, 0]" to the console.
+    *   print(v.array());
+    * }
+    */
+    array() {
+      return [
+        this.x || 0,
+        this.y || 0,
+        this.z || 0
+      ];
+    }
+    /**
+    * Checks whether all the vector's components are equal to another vector's.
+    *
+    * `equals()` returns `true` if the vector's components are all the same as another
+    * vector's and `false` if not.
+    *
+    * The version of `equals()` with one parameter interprets it as another
+    * <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * The version of `equals()` with multiple parameters interprets them as the
+    * components of another vector.
+    *
+    * If the two vectors have different lengths, a warning is logged and only
+    * the components up to the shorter length are compared.
+    *
+    * The static version of `equals()`, as in `p5.Vector.equals(v0, v1)`,
+    * interprets both parameters as <a href="#/p5.Vector">p5.Vector</a> objects.
+    *
+    * @param {Number} [x] x component of the vector.
+    * @param {Number} [y] y component of the vector.
+    * @param {Number} [z] z component of the vector.
+    * @return {Boolean} whether the vectors are equal.
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(10, 20, 30);
+    *   let v1 = createVector(10, 20, 30);
+    *   let v2 = createVector(0, 0, 0);
+    *
+    *   // Prints "true" to the console.
+    *   print(v0.equals(v1));
+    *
+    *   // Prints "false" to the console.
+    *   print(v0.equals(v2));
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(5, 10, 20);
+    *   let v1 = createVector(5, 10, 20);
+    *   let v2 = createVector(13, 10, 19);
+    *
+    *   // Prints "true" to the console.
+    *   print(v0.equals(v1.x, v1.y, v1.z));
+    *
+    *   // Prints "false" to the console.
+    *   print(v0.equals(v2.x, v2.y, v2.z));
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create p5.Vector objects.
+    *   let v0 = createVector(10, 20, 30);
+    *   let v1 = createVector(10, 20, 30);
+    *   let v2 = createVector(0, 0, 0);
+    *
+    *   // Prints "true" to the console.
+    *   print(p5.Vector.equals(v0, v1));
+    *
+    *   // Prints "false" to the console.
+    *   print(p5.Vector.equals(v0, v2));
+    * }
+    */
+    /**
+    * @param {p5.Vector|Array} value vector to compare.
+    * @return {Boolean}
+    */
+    equals(...args) {
+      let values;
+      if (args[0] instanceof Vector2) values = args[0].values;
+      else if (Array.isArray(args[0])) values = args[0];
+      else values = args;
+      const minDimension = prioritizeSmallerDimension(this.values.length, values);
+      for (let i = 0; i < minDimension; i++) if (this.values[i] !== values[i]) return false;
+      return true;
+    }
+    /**
+    * Replaces the components of a <a href="#/p5.Vector">p5.Vector</a> that are very close to zero with zero.
+    *
+    * In computers, handling numbers with decimals can give slightly imprecise answers due to the way those numbers are represented.
+    * This can make it hard to check if a number is zero, as it may be close but not exactly zero.
+    * This method rounds very close numbers to zero to make those checks easier
+    *
+    * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/EPSILON
+    *
+    * @return {p5.Vector} with components very close to zero replaced with zero.
+    * @chainable
+    */
+    clampToZero() {
+      for (let i = 0; i < this.values.length; i++) this.values[i] = this._clampToZero(this.values[i]);
+      return this;
+    }
+    /**
+    * Helper function for clampToZero
+    * @private
+    */
+    _clampToZero(val) {
+      return Math.abs((val || 0) - 0) <= Number.EPSILON ? 0 : val;
+    }
+    /**
+    * Creates a new 2D vector from an angle.
+    *
+    * @static
+    * @param {Number}     angle desired angle, in radians. Unaffected by <a href="#/p5/angleMode">angleMode()</a>.
+    * @param {Number}     [length] length of the new vector (defaults to 1).
+    * @return {p5.Vector}       new <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.fromAngle(0);
+    *
+    *   // Prints "p5.Vector Object : [1, 0, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.fromAngle(0, 30);
+    *
+    *   // Prints "p5.Vector Object : [30, 0, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   describe('A black arrow extends from the center of a gray square. It points to the right.');
+    * }
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create a p5.Vector to the center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Create a p5.Vector with an angle 0 and magnitude 30.
+    *   let v1 = p5.Vector.fromAngle(0, 30);
+    *
+    *   // Draw the black arrow.
+    *   drawArrow(v0, v1, 'black');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    static fromAngle(angle, length) {
+      if (typeof length === "undefined") length = 1;
+      return new Vector2(length * Math.cos(angle), length * Math.sin(angle));
+    }
+    /**
+    * Creates a new 3D vector from a pair of ISO spherical angles.
+    *
+    * @static
+    * @param {Number}     theta    polar angle in radians (zero is up).
+    * @param {Number}     phi      azimuthal angle in radians
+    *                               (zero is out of the screen).
+    * @param {Number}     [length] length of the new vector (defaults to 1).
+    * @return {p5.Vector}          new <a href="#/p5.Vector">p5.Vector</a> object.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.fromAngles(0, 0);
+    *
+    *   // Prints "p5.Vector Object : [0, -1, 0]" to the console.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100, WEBGL);
+    *
+    *   describe('A light shines on a pink sphere as it orbits.');
+    * }
+    *
+    * function draw() {
+    *   background(0);
+    *
+    *   // Calculate the ISO angles.
+    *   let theta = frameCount *  0.05;
+    *   let phi = 0;
+    *
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.fromAngles(theta, phi, 100);
+    *
+    *   // Create a point light using the p5.Vector.
+    *   let c = color('deeppink');
+    *   pointLight(c, v);
+    *
+    *   // Style the sphere.
+    *   fill(255);
+    *   noStroke();
+    *
+    *   // Draw the sphere.
+    *   sphere(35);
+    * }
+    */
+    static fromAngles(theta, phi, length) {
+      if (typeof length === "undefined") length = 1;
+      const cosPhi = Math.cos(phi);
+      const sinPhi = Math.sin(phi);
+      const cosTheta = Math.cos(theta);
+      const sinTheta = Math.sin(theta);
+      return new Vector2(length * sinTheta * sinPhi, -length * cosTheta, length * sinTheta * cosPhi);
+    }
+    /**
+    * Creates a new 2D unit vector with a random heading.
+    *
+    * @static
+    * @return {p5.Vector} new <a href="#/p5.Vector">p5.Vector</a> object.
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.random2D();
+    *
+    *   // Prints "p5.Vector Object : [x, y]" to the console
+    *   // where x and y are small random numbers.
+    *   print(v.toString());
+    * }
+    *
+    * @example
+    * function setup() {
+    *   createCanvas(100, 100);
+    *
+    *   // Slow the frame rate.
+    *   frameRate(1);
+    *
+    *   describe('A black arrow in extends from the center of a gray square. It changes direction once per second.');
+    * }
+    *
+    * function draw() {
+    *   background(200);
+    *
+    *   // Create a p5.Vector to the center.
+    *   let v0 = createVector(50, 50);
+    *
+    *   // Create a random p5.Vector.
+    *   let v1 = p5.Vector.random2D();
+    *
+    *   // Scale v1 for drawing.
+    *   v1.mult(30);
+    *
+    *   // Draw the black arrow.
+    *   drawArrow(v0, v1, 'black');
+    * }
+    *
+    * // Draws an arrow between two vectors.
+    * function drawArrow(base, vec, myColor) {
+    *   push();
+    *   stroke(myColor);
+    *   strokeWeight(3);
+    *   fill(myColor);
+    *   translate(base.x, base.y);
+    *   line(0, 0, vec.x, vec.y);
+    *   rotate(vec.heading());
+    *   let arrowSize = 7;
+    *   translate(vec.mag() - arrowSize, 0);
+    *   triangle(0, arrowSize / 2, 0, -arrowSize / 2, arrowSize, 0);
+    *   pop();
+    * }
+    */
+    static random2D() {
+      return this.fromAngle(Math.random() * TWO_PI);
+    }
+    /**
+    * Creates a new 3D unit vector with a random heading.
+    *
+    * @static
+    * @return {p5.Vector} new <a href="#/p5.Vector">p5.Vector</a> object.
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a p5.Vector object.
+    *   let v = p5.Vector.random3D();
+    *
+    *   // Prints "p5.Vector Object : [x, y, z]" to the console
+    *   // where x, y, and z are small random numbers.
+    *   print(v.toString());
+    * }
+    */
+    static random3D() {
+      const angle = Math.random() * TWO_PI;
+      const vz = Math.random() * 2 - 1;
+      const vzBase = Math.sqrt(1 - vz * vz);
+      const vx = vzBase * Math.cos(angle);
+      const vy = vzBase * Math.sin(angle);
+      return new Vector2(vx, vy, vz);
+    }
+    /**
+    * @static
+    * @param  {p5.Vector} v the <a href="#/p5.Vector">p5.Vector</a> to create a copy of
+    * @return {p5.Vector} the copy of the <a href="#/p5.Vector">p5.Vector</a> object
+    */
+    static copy(v) {
+      return v.copy(v);
+    }
+    /**
+    * @static
+    * @param  {p5.Vector} v1 A <a href="#/p5.Vector">p5.Vector</a> to add
+    * @param  {p5.Vector} v2 A <a href="#/p5.Vector">p5.Vector</a> to add
+    * @param  {p5.Vector} [target] vector to receive the result.
+    * @return {p5.Vector} resulting <a href="#/p5.Vector">p5.Vector</a>.
+    */
+    static add(v1, v2, target) {
+      if (!target) {
+        target = v1.copy();
+        if (arguments.length === 3) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.add");
+      } else target.set(v1);
+      target.add(v2);
+      return target;
+    }
+    /**
+    * @static
+    * @param  {p5.Vector} v1 The dividend <a href="#/p5.Vector">p5.Vector</a>
+    * @param  {p5.Vector} v2 The divisor <a href="#/p5.Vector">p5.Vector</a>
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v1
+    * @param  {p5.Vector} v2
+    * @return {p5.Vector} The resulting <a href="#/p5.Vector">p5.Vector</a>
+    */
+    static rem(v1, v2) {
+      if (v1 instanceof Vector2 && v2 instanceof Vector2) {
+        let target = v1.copy();
+        target.rem(v2);
+        return target;
+      }
+    }
+    /**
+    * @static
+    * @param  {p5.Vector} v1 A <a href="#/p5.Vector">p5.Vector</a> to subtract from
+    * @param  {p5.Vector} v2 A <a href="#/p5.Vector">p5.Vector</a> to subtract
+    * @param  {p5.Vector} [target] vector to receive the result.
+    * @return {p5.Vector} The resulting <a href="#/p5.Vector">p5.Vector</a>
+    */
+    static sub(v1, v2, target) {
+      if (!target) {
+        target = v1.copy();
+        if (arguments.length === 3) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.sub");
+      } else target.set(v1);
+      target.sub(v2);
+      return target;
+    }
+    /**
+    * Multiplies a vector by a scalar and returns a new vector.
+    */
+    /**
+    * @static
+    * @param  {Number} x
+    * @param  {Number} y
+    * @param  {Number} [z]
+    * @return {p5.Vector} resulting new <a href="#/p5.Vector">p5.Vector</a>.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v
+    * @param  {Number}  n
+    * @param  {p5.Vector} [target] vector to receive the result.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v0
+    * @param  {p5.Vector} v1
+    * @param  {p5.Vector} [target]
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v0
+    * @param  {Number[]} arr
+    * @param  {p5.Vector} [target]
+    */
+    static mult(v, n, target) {
+      if (!target) {
+        target = v.copy();
+        if (arguments.length === 3) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.mult");
+      } else target.set(v);
+      target.mult(n);
+      return target;
+    }
+    /**
+    * Rotates the vector (only 2D vectors) by the given angle; magnitude remains the same. Returns a new vector.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v
+    * @param  {Number} angle
+    * @param  {p5.Vector} [target] The vector to receive the result
+    */
+    static rotate(v, a, target) {
+      if (arguments.length === 2) target = v.copy();
+      else {
+        if (!(target instanceof Vector2)) this._friendlyError("The target parameter should be of type p5.Vector", "p5.Vector.rotate");
+        target.set(v);
+      }
+      target.rotate(a);
+      return target;
+    }
+    /**
+    * Divides a vector by a scalar and returns a new vector.
+    */
+    /**
+    * @static
+    * @param  {Number} x
+    * @param  {Number} y
+    * @param  {Number} [z]
+    * @return {p5.Vector} The resulting new <a href="#/p5.Vector">p5.Vector</a>
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v
+    * @param  {Number}  n
+    * @param  {p5.Vector} [target] The vector to receive the result
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v0
+    * @param  {p5.Vector} v1
+    * @param  {p5.Vector} [target]
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v0
+    * @param  {Number[]} arr
+    * @param  {p5.Vector} [target]
+    */
+    static div(v, n, target) {
+      if (!target) {
+        target = v.copy();
+        if (arguments.length === 3) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.div");
+      } else target.set(v);
+      target.div(n);
+      return target;
+    }
+    /**
+    * Calculates the dot product of two vectors.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v1 first <a href="#/p5.Vector">p5.Vector</a>.
+    * @param  {p5.Vector} v2 second <a href="#/p5.Vector">p5.Vector</a>.
+    * @return {Number}     dot product.
+    */
+    static dot(v1, v2) {
+      return v1.dot(v2);
+    }
+    /**
+    * Calculates the cross product of two vectors.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v1 first <a href="#/p5.Vector">p5.Vector</a>.
+    * @param  {p5.Vector} v2 second <a href="#/p5.Vector">p5.Vector</a>.
+    * @return {p5.Vector}     cross product.
+    */
+    static cross(v1, v2) {
+      return v1.cross(v2);
+    }
+    /**
+    * Calculates the Euclidean distance between two points (considering a
+    * point as a vector object).
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v1 The first <a href="#/p5.Vector">p5.Vector</a>
+    * @param  {p5.Vector} v2 The second <a href="#/p5.Vector">p5.Vector</a>
+    * @return {Number}     The distance
+    */
+    static dist(v1, v2) {
+      return v1.dist(v2);
+    }
+    /**
+    * Linear interpolate a vector to another vector and return the result as a
+    * new vector.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v1
+    * @param {p5.Vector} v2
+    * @param {Number} amt
+    * @param {p5.Vector} [target] The vector to receive the result
+    * @return {p5.Vector}      The lerped value
+    */
+    static lerp(v1, v2, amt, target) {
+      if (!target) {
+        target = v1.copy();
+        if (arguments.length === 4) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.lerp");
+      } else target.set(v1);
+      target.lerp(v2, amt);
+      return target;
+    }
+    /**
+    * Performs spherical linear interpolation with the other vector
+    * and returns the resulting vector.
+    * This works in both 3D and 2D. As for 2D, the result of slerping
+    * between 2D vectors is always a 2D vector.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v1 old vector.
+    * @param {p5.Vector} v2 new vector.
+    * @param {Number} amt
+    * @param {p5.Vector} [target] vector to receive the result.
+    * @return {p5.Vector} slerped vector between v1 and v2
+    */
+    static slerp(v1, v2, amt, target) {
+      if (!target) {
+        target = v1.copy();
+        if (arguments.length === 4) this._friendlyError("The target parameter is undefined, it should be of type p5.Vector", "p5.Vector.slerp");
+      } else target.set(v1);
+      target.slerp(v2, amt);
+      return target;
+    }
+    /**
+    * Calculates the magnitude (length) of the vector and returns the result as
+    * a float (this is simply the equation `sqrt(x*x + y*y + z*z)`.)
+    */
+    /**
+    * @static
+    * @param {p5.Vector} vecT The vector to return the magnitude of
+    * @return {Number}        The magnitude of vecT
+    */
+    static mag(vecT) {
+      return vecT.mag();
+    }
+    /**
+    * Calculates the squared magnitude of the vector and returns the result
+    * as a float (this is simply the equation <em>(x\*x + y\*y + z\*z)</em>.)
+    * Faster if the real length is not required in the
+    * case of comparing vectors, etc.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} vecT the vector to return the squared magnitude of
+    * @return {Number}        the squared magnitude of vecT
+    */
+    static magSq(vecT) {
+      return vecT.magSq();
+    }
+    /**
+    * Normalize the vector to length 1 (make it a unit vector).
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v  The vector to normalize
+    * @param {p5.Vector} [target] The vector to receive the result
+    * @return {p5.Vector}   The vector v, normalized to a length of 1
+    */
+    static normalize(v, target) {
+      if (arguments.length < 2) target = v.copy();
+      else {
+        if (!(target instanceof Vector2)) this._friendlyError("The target parameter should be of type p5.Vector", "p5.Vector.normalize");
+        target.set(v);
+      }
+      return target.normalize();
+    }
+    /**
+    * Limit the magnitude of the vector to the value used for the <b>max</b>
+    * parameter.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v  the vector to limit
+    * @param {Number}    max
+    * @param {p5.Vector} [target] the vector to receive the result (Optional)
+    * @return {p5.Vector} v with a magnitude limited to max
+    */
+    static limit(v, max, target) {
+      if (arguments.length < 3) target = v.copy();
+      else {
+        if (!(target instanceof Vector2)) this._friendlyError("The target parameter should be of type p5.Vector", "p5.Vector.limit");
+        target.set(v);
+      }
+      return target.limit(max);
+    }
+    /**
+    * Set the magnitude of the vector to the value used for the <b>len</b>
+    * parameter.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v  the vector to set the magnitude of
+    * @param {Number}    len
+    * @param {p5.Vector} [target] the vector to receive the result (Optional)
+    * @return {p5.Vector} v with a magnitude set to len
+    */
+    static setMag(v, len, target) {
+      if (arguments.length < 3) target = v.copy();
+      else {
+        if (!(target instanceof Vector2)) this._friendlyError("The target parameter should be of type p5.Vector", "p5.Vector.setMag");
+        target.set(v);
+      }
+      return target.setMag(len);
+    }
+    /**
+    * Calculate the angle of rotation for this vector (only 2D vectors).
+    * p5.Vectors created using <a href="#/p5/createVector">createVector()</a>
+    * will take the current <a href="#/p5/angleMode">angleMode</a> into
+    * consideration, and give the angle in radians or degrees accordingly.
+    */
+    /**
+    * @static
+    * @param {p5.Vector} v the vector to find the angle of
+    * @return {Number} the angle of rotation
+    */
+    static heading(v) {
+      return v.heading();
+    }
+    /**
+    * Calculates and returns the angle between two vectors. This function will take
+    * the <a href="#/p5/angleMode">angleMode</a> on v1 into consideration, and
+    * give the angle in radians or degrees accordingly.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector}    v1 the first vector.
+    * @param  {p5.Vector}    v2 the second vector.
+    * @return {Number}       angle between the two vectors.
+    */
+    static angleBetween(v1, v2) {
+      return v1.angleBetween(v2);
+    }
+    /**
+    * Reflect a vector about a normal to a line in 2D, or about a normal to a
+    * plane in 3D.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} incidentVector vector to be reflected.
+    * @param  {p5.Vector} surfaceNormal
+    * @param  {p5.Vector} [target] vector to receive the result.
+    * @return {p5.Vector} the reflected vector
+    */
+    static reflect(incidentVector, surfaceNormal, target) {
+      if (arguments.length < 3) target = incidentVector.copy();
+      else {
+        if (!(target instanceof Vector2)) this._friendlyError("The target parameter should be of type p5.Vector", "p5.Vector.reflect");
+        target.set(incidentVector);
+      }
+      return target.reflect(surfaceNormal);
+    }
+    /**
+    * Return a representation of this vector as a float array. This is only
+    * for temporary use. If used in any other fashion, the contents should be
+    * copied by using the <b>p5.Vector.<a href="#/p5.Vector/copy">copy()</a></b>
+    * method to copy into your own vector.
+    */
+    /**
+    * @static
+    * @param  {p5.Vector} v the vector to convert to an array
+    * @return {Number[]} an Array with the 3 values
+    */
+    static array(v) {
+      return v.array();
+    }
+    /**
+    * Equality check against a <a href="#/p5.Vector">p5.Vector</a>
+    */
+    /**
+    * @static
+    * @param {p5.Vector|Array} v1 the first vector to compare
+    * @param {p5.Vector|Array} v2 the second vector to compare
+    * @return {Boolean}
+    */
+    static equals(v1, v2) {
+      let v;
+      if (v1 instanceof Vector2) v = v1;
+      else if (v1 instanceof Array) v = new Vector2().set(v1);
+      else {
+        this._friendlyError("The v1 parameter should be of type Array or p5.Vector", "p5.Vector.equals");
+        return false;
+      }
+      return v.equals(v2);
+    }
+  };
+  function vector(p52, fn) {
+    p52.Vector = Vector;
+    Vector.prototype._friendlyError = p52._friendlyError;
+    Vector.prototype.friendlyErrorsDisabled = function() {
+      return p52.disableFriendlyErrors;
+    };
+    Vector._friendlyError = p52._friendlyError;
+    Vector.friendlyErrorsDisabled = function() {
+      return p52.disableFriendlyErrors;
+    };
+  }
+  if (typeof p5 !== "undefined") vector(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/trigonometry.js
+  function trigonometry(p52, fn) {
+    const DEGREES = fn.DEGREES = "degrees";
+    const RADIANS = fn.RADIANS = "radians";
+    fn._angleMode = RADIANS;
+    fn.acos = function(ratio) {
+      return this._fromRadians(Math.acos(ratio));
+    };
+    fn.asin = function(ratio) {
+      return this._fromRadians(Math.asin(ratio));
+    };
+    fn.atan = function(ratio) {
+      return this._fromRadians(Math.atan(ratio));
+    };
+    fn.atan2 = function(y, x) {
+      return this._fromRadians(Math.atan2(y, x));
+    };
+    fn.cos = function(angle) {
+      return Math.cos(this._toRadians(angle));
+    };
+    fn.sin = function(angle) {
+      return Math.sin(this._toRadians(angle));
+    };
+    fn.tan = function(angle) {
+      return Math.tan(this._toRadians(angle));
+    };
+    fn.degrees = (angle) => angle * RAD_TO_DEG;
+    fn.radians = (angle) => angle * DEG_TO_RAD;
+    fn.angleMode = function(mode) {
+      if (typeof mode === "undefined") return this._angleMode;
+      else if (mode === DEGREES || mode === RADIANS) {
+        if (mode === this._angleMode) return;
+        if (mode === RADIANS) {
+          this.pRotationX = this.pRotationX * DEG_TO_RAD;
+          this.pRotationY = this.pRotationY * DEG_TO_RAD;
+          this.pRotationZ = this.pRotationZ * DEG_TO_RAD;
+        } else {
+          this.pRotationX = this.pRotationX * RAD_TO_DEG;
+          this.pRotationY = this.pRotationY * RAD_TO_DEG;
+          this.pRotationZ = this.pRotationZ * RAD_TO_DEG;
+        }
+        this._angleMode = mode;
+      }
+    };
+    fn._toRadians = function(angle) {
+      if (typeof angle !== "undefined" && this._angleMode === DEGREES) return angle * DEG_TO_RAD;
+      return angle;
+    };
+    fn._toDegrees = function(angle) {
+      if (this._angleMode === RADIANS) return angle * RAD_TO_DEG;
+      return angle;
+    };
+    fn._fromRadians = function(angle) {
+      if (this._angleMode === DEGREES) return angle * RAD_TO_DEG;
+      return angle;
+    };
+    fn._fromDegrees = function(angle) {
+      if (this._angleMode === RADIANS) return angle * DEG_TO_RAD;
+      return angle;
+    };
+  }
+  if (typeof p5 !== "undefined") trigonometry(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/calculation.js
+  function calculation(p52, fn) {
+    fn.abs = Math.abs;
+    fn.ceil = Math.ceil;
+    fn.constrain = function(n, low, high) {
+      return Math.max(Math.min(n, high), low);
+    };
+    fn.dist = function(...args) {
+      if (args.length === 4) return Math.hypot(args[2] - args[0], args[3] - args[1]);
+      else if (args.length === 6) return Math.hypot(args[3] - args[0], args[4] - args[1], args[5] - args[2]);
+    };
+    fn.exp = Math.exp;
+    fn.floor = Math.floor;
+    fn.lerp = function(start, stop, amt) {
+      return amt * (stop - start) + start;
+    };
+    fn.log = Math.log;
+    fn.mag = function(x, y) {
+      return Math.hypot(x, y);
+    };
+    fn.map = function(n, start1, stop1, start2, stop2, withinBounds) {
+      const newval = (n - start1) / (stop1 - start1) * (stop2 - start2) + start2;
+      if (!withinBounds) return newval;
+      if (start2 < stop2) return this.constrain(newval, start2, stop2);
+      else return this.constrain(newval, stop2, start2);
+    };
+    fn.max = function(...args) {
+      const findMax = (arr) => {
+        let max = -Infinity;
+        for (let x of arr) max = Math.max(max, x);
+        return max;
+      };
+      if (args[0] instanceof Array) return findMax(args[0]);
+      else return findMax(args);
+    };
+    fn.min = function(...args) {
+      const findMin = (arr) => {
+        let min = Infinity;
+        for (let x of arr) min = Math.min(min, x);
+        return min;
+      };
+      if (args[0] instanceof Array) return findMin(args[0]);
+      else return findMin(args);
+    };
+    fn.norm = function(n, start, stop) {
+      return this.map(n, start, stop, 0, 1);
+    };
+    fn.pow = Math.pow;
+    fn.round = function(n, decimals) {
+      if (!decimals) return Math.round(n);
+      const multiplier = Math.pow(10, decimals);
+      return Math.round(n * multiplier) / multiplier;
+    };
+    fn.sq = (n) => n * n;
+    fn.sqrt = Math.sqrt;
+    fn.fract = function(toConvert) {
+      let sign2 = 0;
+      let num = Number(toConvert);
+      if (isNaN(num) || Math.abs(num) === Infinity) return num;
+      else if (num < 0) {
+        num = -num;
+        sign2 = 1;
+      }
+      if (String(num).includes(".") && !String(num).includes("e")) {
+        let toFract = String(num);
+        toFract = Number("0" + toFract.slice(toFract.indexOf(".")));
+        return Math.abs(sign2 - toFract);
+      } else if (num < 1) return Math.abs(sign2 - num);
+      else return 0;
+    };
+  }
+  if (typeof p5 !== "undefined") calculation(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/noise.js
+  function noise(p52, fn) {
+    const PERLIN_YWRAPB = 4;
+    const PERLIN_YWRAP = 16;
+    const PERLIN_ZWRAPB = 8;
+    const PERLIN_ZWRAP = 256;
+    const PERLIN_SIZE = 4095;
+    let perlin_octaves = 4;
+    let perlin_amp_falloff = 0.5;
+    const scaled_cosine = (i) => 0.5 * (1 - Math.cos(i * Math.PI));
+    let perlin;
+    fn.noise = function(x, y = 0, z = 0) {
+      if (perlin == null) {
+        perlin = new Array(4096);
+        for (let i = 0; i < 4096; i++) perlin[i] = Math.random();
+      }
+      if (x < 0) x = -x;
+      if (y < 0) y = -y;
+      if (z < 0) z = -z;
+      let xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      let xf = x - xi;
+      let yf = y - yi;
+      let zf = z - zi;
+      let rxf, ryf;
+      let r = 0;
+      let ampl = 0.5;
+      let n1, n2, n3;
+      for (let o = 0; o < perlin_octaves; o++) {
+        let of = xi + (yi << PERLIN_YWRAPB) + (zi << PERLIN_ZWRAPB);
+        rxf = scaled_cosine(xf);
+        ryf = scaled_cosine(yf);
+        n1 = perlin[of & PERLIN_SIZE];
+        n1 += rxf * (perlin[of + 1 & PERLIN_SIZE] - n1);
+        n2 = perlin[of + PERLIN_YWRAP & PERLIN_SIZE];
+        n2 += rxf * (perlin[of + PERLIN_YWRAP + 1 & PERLIN_SIZE] - n2);
+        n1 += ryf * (n2 - n1);
+        of += PERLIN_ZWRAP;
+        n2 = perlin[of & PERLIN_SIZE];
+        n2 += rxf * (perlin[of + 1 & PERLIN_SIZE] - n2);
+        n3 = perlin[of + PERLIN_YWRAP & PERLIN_SIZE];
+        n3 += rxf * (perlin[of + PERLIN_YWRAP + 1 & PERLIN_SIZE] - n3);
+        n2 += ryf * (n3 - n2);
+        n1 += scaled_cosine(zf) * (n2 - n1);
+        r += n1 * ampl;
+        ampl *= perlin_amp_falloff;
+        xi <<= 1;
+        xf *= 2;
+        yi <<= 1;
+        yf *= 2;
+        zi <<= 1;
+        zf *= 2;
+        if (xf >= 1) {
+          xi++;
+          xf--;
+        }
+        if (yf >= 1) {
+          yi++;
+          yf--;
+        }
+        if (zf >= 1) {
+          zi++;
+          zf--;
+        }
+      }
+      return r;
+    };
+    fn.noiseDetail = function(lod, falloff = 0.5) {
+      if (lod > 0) perlin_octaves = lod;
+      if (falloff > 0) perlin_amp_falloff = falloff;
+    };
+    fn._getNoiseOctaves = function() {
+      return perlin_octaves;
+    };
+    fn._getNoiseAmpFalloff = function() {
+      return perlin_amp_falloff;
+    };
+    fn.noiseSeed = function(seed) {
+      const lcg = /* @__PURE__ */ (() => {
+        const m = 4294967296;
+        const a = 1664525;
+        const c = 1013904223;
+        let seed2, z;
+        return {
+          setSeed(val) {
+            z = seed2 = (val == null ? Math.random() * m : val) >>> 0;
+          },
+          getSeed() {
+            return seed2;
+          },
+          rand() {
+            z = (a * z + c) % m;
+            return z / m;
+          }
+        };
+      })();
+      lcg.setSeed(seed);
+      perlin = new Array(4096);
+      for (let i = 0; i < 4096; i++) perlin[i] = lcg.rand();
+    };
+  }
+  if (typeof p5 !== "undefined") noise(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/random.js
+  function random(p52, fn) {
+    const randomStateProp = "_lcg_random_state";
+    const m = 4294967296;
+    const a = 1664525;
+    const c = 1013904223;
+    let y2 = 0;
+    fn._lcg = function(stateProperty) {
+      this[stateProperty] = (a * this[stateProperty] + c) % m;
+      return this[stateProperty] / m;
+    };
+    fn._lcgSetSeed = function(stateProperty, val) {
+      this[stateProperty] = (val == null ? Math.random() * m : val) >>> 0;
+    };
+    fn.randomSeed = function(seed) {
+      this._lcgSetSeed(randomStateProp, seed);
+      this._gaussian_previous = false;
+    };
+    fn.random = function(min, max) {
+      let rand;
+      if (this[randomStateProp] != null) rand = this._lcg(randomStateProp);
+      else rand = Math.random();
+      if (typeof min === "undefined") return rand;
+      else if (typeof max === "undefined") {
+        if (min instanceof Array) return min[Math.floor(rand * min.length)];
+        else return rand * min;
+      } else {
+        if (min > max) {
+          const tmp = min;
+          min = max;
+          max = tmp;
+        }
+        return rand * (max - min) + min;
+      }
+    };
+    fn.randomGaussian = function(mean, sd = 1) {
+      let y1, x1, x2, w;
+      if (this._gaussian_previous) {
+        y1 = y2;
+        this._gaussian_previous = false;
+      } else {
+        do {
+          x1 = this.random(2) - 1;
+          x2 = this.random(2) - 1;
+          w = x1 * x1 + x2 * x2;
+        } while (w >= 1);
+        w = Math.sqrt(-2 * Math.log(w) / w);
+        y1 = x1 * w;
+        y2 = x2 * w;
+        this._gaussian_previous = true;
+      }
+      const m2 = mean || 0;
+      return y1 * sd + m2;
+    };
+  }
+  if (typeof p5 !== "undefined") random(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/math.js
+  function math(p52, fn) {
+    fn.createVector = function(...args) {
+      if (this instanceof p52) {
+        if (!this._boundFromRadians) {
+          this._boundFromRadians = this._fromRadians.bind(this);
+          this._boundToRadians = this._toRadians.bind(this);
+        }
+        return new p52.Vector(this._boundFromRadians, this._boundToRadians, ...args);
+      } else return new p52.Vector(...args);
+    };
+    fn.createMatrix = function(...args) {
+      return new p52.Matrix(...args);
+    };
+  }
+  if (typeof p5 !== "undefined") math(p5, p5.prototype);
+
+  // node_modules/p5/dist/math/patch-vector.js
+  function _vectorError(instance, message2 = "Requires valid arguments") {
+    if (!instance.friendlyErrorsDisabled()) instance._friendlyError(message2, "p5.Vector");
+    return instance;
+  }
+  function _defaultEmptyVector(target) {
+    return function(...args) {
+      if (args.length === 0) {
+        this.constructor._friendlyError("In 1.x, createVector() was a shortcut for createVector(0, 0, 0). In 2.x, p5.js has vectors of any dimension, so you must provide your desired number of zeros. Use createVector(0, 0) for a 2D vector and createVector(0, 0, 0) for a 3D vector.", "p5.createVector");
+        return target.call(this, 0, 0, 0);
+      } else {
+        if (Array.isArray(args[0])) args = args[0];
+        return target.call(this, ...args);
+      }
+    };
+  }
+  function _validatedVectorOperation(expectsSoloNumberArgument, trailingArgCount = 0, trailingDefaults) {
+    return function(target) {
+      return function(...args) {
+        const trailing = [];
+        if (trailingArgCount > 0) {
+          if (args.length === 1 && (args[0] instanceof Vector || Array.isArray(args[0])) && trailingDefaults) for (let i = 0; i < trailingDefaults.length; i++) trailing.push(trailingDefaults[i]);
+          else if (args.length < trailingArgCount) {
+            if (trailingDefaults && args.length === 0) return this;
+            return _vectorError(this);
+          } else {
+            for (let i = 0; i < trailingArgCount; i++) trailing.unshift(args.pop());
+            for (let i = 0; i < trailing.length; i++) {
+              const t = trailing[i];
+              if (typeof t !== "number" || !Number.isFinite(t)) return _vectorError(this, "Arguments contain non-finite numbers");
+            }
+            if (args.length === 0) return _vectorError(this);
+          }
+        } else if (args.length === 0) return this;
+        if (args[0] instanceof Vector) {
+          if (trailingArgCount > 0 && args.length > 1) return _vectorError(this);
+          args = args[0].values;
+        } else if (Array.isArray(args[0])) {
+          if (trailingArgCount > 0 && args.length > 1) return _vectorError(this);
+          args = args[0];
+        } else if (args.length === 1) {
+          if (expectsSoloNumberArgument) args = args[0];
+        }
+        if (Array.isArray(args)) for (let i = 0; i < args.length; i++) {
+          const v = args[i];
+          if (typeof v !== "number" || !Number.isFinite(v)) return _vectorError(this, "Arguments contain non-finite numbers");
+        }
+        else if (typeof args !== "number" || !Number.isFinite(args)) return _vectorError(this, "Arguments contain non-finite numbers");
+        return target.call(this, args, ...trailing);
+      };
+    };
+  }
+  function vectorValidation(p52, fn, lifecycles) {
+    p52.registerDecorator("p5.prototype.createVector", _defaultEmptyVector);
+    p52.registerDecorator("p5.Vector.prototype.mult", _validatedVectorOperation(true));
+    p52.registerDecorator("p5.Vector.prototype.rem", _validatedVectorOperation(true));
+    p52.registerDecorator("p5.Vector.prototype.div", _validatedVectorOperation(true));
+    p52.registerDecorator("p5.Vector.prototype.add", _validatedVectorOperation(false));
+    p52.registerDecorator("p5.Vector.prototype.sub", _validatedVectorOperation(false));
+    p52.registerDecorator("p5.Vector.prototype.lerp", _validatedVectorOperation(false, 1, [0]));
+  }
+
+  // node_modules/p5/dist/math/index.js
+  function math_default(p52) {
+    p52.registerAddon(calculation);
+    p52.registerAddon(noise);
+    p52.registerAddon(random);
+    p52.registerAddon(trigonometry);
+    p52.registerAddon(math);
+    p52.registerAddon(vector);
+    p52.registerAddon(vectorValidation);
+  }
+
+  // node_modules/p5/dist/utilities/conversion.js
+  function conversion(p52, fn) {
+    fn.float = function(str) {
+      if (str instanceof Array) return str.map(parseFloat);
+      return parseFloat(str);
+    };
+    fn.int = function(n, radix = 10) {
+      if (n === Infinity || n === "Infinity") return Infinity;
+      else if (n === -Infinity || n === "-Infinity") return -Infinity;
+      else if (typeof n === "string") return parseInt(n, radix);
+      else if (typeof n === "number") return n | 0;
+      else if (typeof n === "boolean") return n ? 1 : 0;
+      else if (n instanceof Array) return n.map((n2) => fn.int(n2, radix));
+    };
+    fn.str = function(n) {
+      if (n instanceof Array) return n.map(fn.str, this);
+      else return String(n);
+    };
+    fn.boolean = function(n) {
+      if (typeof n === "number") return n !== 0;
+      else if (typeof n === "string") return n.toLowerCase() === "true";
+      else if (typeof n === "boolean") return n;
+      else if (n instanceof Array) return n.map(fn.boolean, this);
+    };
+    fn.byte = function(n) {
+      const nn = fn.int(n, 10);
+      if (typeof nn === "number") return (nn + 128) % 256 - 128;
+      else if (nn instanceof Array) return nn.map(fn.byte, this);
+    };
+    fn.char = function(n) {
+      if (typeof n === "number" && !isNaN(n)) return String.fromCharCode(n);
+      else if (n instanceof Array) return n.map(fn.char, this);
+      else if (typeof n === "string") return fn.char(parseInt(n, 10));
+    };
+    fn.unchar = function(n) {
+      if (typeof n === "string" && n.length === 1) return n.charCodeAt(0);
+      else if (n instanceof Array) return n.map(fn.unchar, this);
+    };
+    fn.hex = function(n, digits) {
+      digits = digits === void 0 || digits === null ? digits = 8 : digits;
+      if (n instanceof Array) return n.map((n2) => fn.hex(n2, digits));
+      else if (n === Infinity || n === -Infinity) return (n === Infinity ? "F" : "0").repeat(digits);
+      else if (typeof n === "number") {
+        if (n < 0) n = 4294967295 + n + 1;
+        let hex = Number(n).toString(16).toUpperCase();
+        while (hex.length < digits) hex = `0${hex}`;
+        if (hex.length >= digits) hex = hex.substring(hex.length - digits, hex.length);
+        return hex;
+      }
+    };
+    fn.unhex = function(n) {
+      if (n instanceof Array) return n.map(fn.unhex, this);
+      else return parseInt(`0x${n}`, 16);
+    };
+  }
+  if (typeof p5 !== "undefined") conversion(p5, p5.prototype);
+
+  // node_modules/p5/dist/utilities/utility_functions.js
+  function utilityFunctions(p52, fn) {
+    fn.nf = function(nums, left, right) {
+      if (nums instanceof Array) return nums.map((x) => doNf(x, left, right));
+      else if (Object.prototype.toString.call(nums) === "[object Arguments]") {
+        if (nums.length === 3) return this.nf(nums[0], nums[1], nums[2]);
+        else if (nums.length === 2) return this.nf(nums[0], nums[1]);
+        else return this.nf(nums[0]);
+      } else return doNf(nums, left, right);
+    };
+    function doNf(num, left, right) {
+      let isNegative = num < 0;
+      num = Math.abs(num);
+      let [leftPart, rightPart] = num.toString().split(".");
+      if (typeof right === "undefined") {
+        leftPart = leftPart.padStart(left, "0");
+        let result = rightPart ? leftPart + "." + rightPart : leftPart;
+        return isNegative ? "-" + result : result;
+      } else {
+        let roundedOff = num.toFixed(right);
+        [leftPart, rightPart] = roundedOff.toString().split(".");
+        leftPart = leftPart.padStart(left, "0");
+        let result = typeof rightPart === "undefined" ? leftPart : leftPart + "." + rightPart;
+        return isNegative ? "-" + result : result;
+      }
+    }
+    fn.nfc = function(num, right) {
+      if (num instanceof Array) return num.map((x) => doNfc(x, right));
+      else return doNfc(num, right);
+    };
+    function doNfc(num, right) {
+      num = num.toString();
+      const dec = num.indexOf(".");
+      let rem = dec !== -1 ? num.substring(dec) : "";
+      let n = dec !== -1 ? num.substring(0, dec) : num;
+      n = n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      if (right === 0) rem = "";
+      else if (typeof right !== "undefined") {
+        if (right > rem.length) {
+          rem += dec === -1 ? "." : "";
+          const len = right - rem.length + 1;
+          for (let i = 0; i < len; i++) rem += "0";
+        } else rem = rem.substring(0, right + 1);
+      }
+      return n + rem;
+    }
+    fn.nfp = function(...args) {
+      const nfRes = fn.nf.apply(this, args);
+      if (nfRes instanceof Array) return nfRes.map(addNfp);
+      else return addNfp(nfRes);
+    };
+    function addNfp(num) {
+      return parseFloat(num) > 0 ? `+${num.toString()}` : num.toString();
+    }
+    fn.nfs = function(...args) {
+      const nfRes = fn.nf.apply(this, args);
+      if (nfRes instanceof Array) return nfRes.map(addNfs);
+      else return addNfs(nfRes);
+    };
+    function addNfs(num) {
+      return parseFloat(num) >= 0 ? ` ${num.toString()}` : num.toString();
+    }
+    fn.splitTokens = function(value, delims) {
+      let d;
+      if (typeof delims !== "undefined") {
+        let str = delims;
+        const sqc = /\]/g.exec(str);
+        let sqo = /\[/g.exec(str);
+        if (sqo && sqc) {
+          str = str.slice(0, sqc.index) + str.slice(sqc.index + 1);
+          sqo = /\[/g.exec(str);
+          str = str.slice(0, sqo.index) + str.slice(sqo.index + 1);
+          d = new RegExp(`[\\[${str}\\]]`, "g");
+        } else if (sqc) {
+          str = str.slice(0, sqc.index) + str.slice(sqc.index + 1);
+          d = new RegExp(`[${str}\\]]`, "g");
+        } else if (sqo) {
+          str = str.slice(0, sqo.index) + str.slice(sqo.index + 1);
+          d = new RegExp(`[${str}\\[]`, "g");
+        } else d = new RegExp(`[${str}]`, "g");
+      } else d = /\s/g;
+      return value.split(d).filter((n) => n);
+    };
+    fn.shuffle = function(arr, modify) {
+      arr = modify ? arr : arr.slice();
+      let rnd, tmp, idx = arr.length;
+      while (idx > 1) {
+        rnd = this.random(0, 1) * idx | 0;
+        tmp = arr[--idx];
+        arr[idx] = arr[rnd];
+        arr[rnd] = tmp;
+      }
+      return arr;
+    };
+  }
+  if (typeof p5 !== "undefined") utilityFunctions(p5, p5.prototype);
+
+  // node_modules/p5/dist/utilities/time_date.js
+  function timeDate(p52, fn) {
+    fn.day = function() {
+      return (/* @__PURE__ */ new Date()).getDate();
+    };
+    fn.hour = function() {
+      return (/* @__PURE__ */ new Date()).getHours();
+    };
+    fn.minute = function() {
+      return (/* @__PURE__ */ new Date()).getMinutes();
+    };
+    fn.millis = function() {
+      if (this._millisStart === -1) return 0;
+      else return window.performance.now() - this._millisStart;
+    };
+    fn.month = function() {
+      return (/* @__PURE__ */ new Date()).getMonth() + 1;
+    };
+    fn.second = function() {
+      return (/* @__PURE__ */ new Date()).getSeconds();
+    };
+    fn.year = function() {
+      return (/* @__PURE__ */ new Date()).getFullYear();
+    };
+  }
+  if (typeof p5 !== "undefined") timeDate(p5, p5.prototype);
+
+  // node_modules/p5/dist/utilities/index.js
+  function utilities_default(p52) {
+    p52.registerAddon(conversion);
+    p52.registerAddon(utilityFunctions);
+    p52.registerAddon(timeDate);
+  }
+
+  // node_modules/p5/dist/math/Matrices/MatrixInterface.js
+  var GLMAT_ARRAY_TYPE = Array;
+  var isMatrixArray = (x) => Array.isArray(x);
+  if (typeof Float32Array !== "undefined") {
+    GLMAT_ARRAY_TYPE = Float32Array;
+    isMatrixArray = (x) => Array.isArray(x) || x instanceof Float32Array;
+  }
+  var MatrixInterface = class MatrixInterface2 {
+    #matrix = null;
+    constructor(...args) {
+      if (this.constructor === MatrixInterface2) throw new Error("Class is of abstract type and can't be instantiated");
+    }
+  };
+
+  // node_modules/p5/dist/math/Matrices/Matrix.js
+  var isPerfectSquare = (arr) => {
+    if (Math.sqrt(arr.length) % 1 !== 0) throw new Error("Array length must be a perfect square.");
+    return true;
+  };
+  var GLMAT_ARRAY_TYPE2 = Array;
+  var isMatrixArray2 = (x) => Array.isArray(x);
+  if (typeof Float32Array !== "undefined") {
+    GLMAT_ARRAY_TYPE2 = Float32Array;
+    isMatrixArray2 = (x) => Array.isArray(x) || x instanceof Float32Array;
+  }
+  var Matrix = class Matrix2 extends MatrixInterface {
+    matrix;
+    #sqDimention;
+    isMatrix = true;
+    constructor(...args) {
+      super(...args);
+      if (isMatrixArray2(args[0]) && isPerfectSquare(args[0])) {
+        const sqDimention = Math.sqrt(args[0].length);
+        this.#sqDimention = sqDimention;
+        this.matrix = GLMAT_ARRAY_TYPE2.from(args[0]);
+      } else if (typeof args[0] === "number") {
+        this.#sqDimention = Number(args[0]);
+        this.matrix = this.#createIdentityMatrix(args[0]);
+      }
+      return this;
+    }
+    /**
+    * Returns the 3x3 matrix if the dimensions are 3x3, otherwise returns `undefined`.
+    *
+    * This method returns the matrix if its dimensions are 3x3.
+    * If the matrix is not 3x3, it returns `undefined`.
+    *
+    * @returns {Array|undefined} The 3x3 matrix or `undefined` if the matrix is not 3x3.
+    */
+    get mat3() {
+      if (this.#sqDimention === 3) return this.matrix;
+      else return;
+    }
+    /**
+    * Returns the 4x4 matrix if the dimensions are 4x4, otherwise returns `undefined`.
+    *
+    * This method returns the matrix if its dimensions are 4x4.
+    * If the matrix is not 4x4, it returns `undefined`.
+    *
+    * @returns {Array|undefined} The 4x4 matrix or `undefined` if the matrix is not 4x4.
+    */
+    get mat4() {
+      if (this.#sqDimention === 4) return this.matrix;
+      else return;
+    }
+    /**
+    * Adds the corresponding elements of the given matrix to this matrix, if the dimentions are the same.
+    *
+    * @param {Matrix} matrix - The matrix to add to this matrix. It must have the same dimensions as this matrix.
+    * @returns {Matrix} The resulting matrix after addition.
+    * @throws {Error} If the matrices do not have the same dimensions.
+    *
+    * @example
+    * // META:norender
+    * const matrix1 = new p5.Matrix([1, 2, 3]);
+    * const matrix2 = new p5.Matrix([4, 5, 6]);
+    * matrix1.add(matrix2); // matrix1 is now [5, 7, 9]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix1 = new p5.Matrix([1, 2, 3, 4]);
+    *   const matrix2 = new p5.Matrix([5, 6, 7, 8]);
+    *   matrix1.add(matrix2);
+    *   console.log(matrix1.matrix); // Output: [6, 8, 10, 12]
+    * }
+    */
+    add(matrix2) {
+      if (this.matrix.length !== matrix2.matrix.length) throw new Error("Matrices must be of the same dimension to add.");
+      for (let i = 0; i < this.matrix.length; i++) this.matrix[i] += matrix2.matrix[i];
+      return this;
+    }
+    /**
+    * Sets the value of a specific element in the matrix in column-major order.
+    *
+    * A matrix is stored in column-major order, meaning elements are arranged column by column.
+    * This function allows you to update or change the value of a specific element
+    * in the matrix by specifying its index in the column-major order and the new value.
+    *
+    * Parameters:
+    * - `index` (number): The position in the matrix where the value should be set.
+    *   Indices start from 0 and follow column-major order.
+    * - `value` (any): The new value you want to assign to the specified element.
+    *
+    * Example:
+    * If you have the following 3x3 matrix stored in column-major order:
+    * ```
+    * [
+    *   1, 4, 7,  // Column 1
+    *   2, 5, 8,  // Column 2
+    *   3, 6, 9   // Column 3
+    * ]
+    * ```
+    * Calling `setElement(4, 10)` will update the element at index 4
+    * (which corresponds to row 2, column 2 in row-major order) to `10`.
+    * The updated matrix will look like this:
+    * ```
+    * [
+    *   1, 4, 7,
+    *   2, 10, 8,
+    *   3, 6, 9
+    * ]
+    * ```
+    *
+    * This function is useful for modifying specific parts of the matrix without
+    * having to recreate the entire structure.
+    *
+    * @param {Number} index - The position in the matrix where the value should be set.
+    *                         Must be a non-negative integer less than the length of the matrix.
+    * @param {Number} value - The new value to be assigned to the specified position in the matrix.
+    * @returns {Matrix} The current instance of the Matrix, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Assuming matrix is an instance of Matrix with initial values [1, 2, 3, 4] matrix.setElement(2, 99);
+    * // Now the matrix values are [1, 2, 99, 4]
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4]);
+    *   matrix.setElement(2, 99);
+    *   console.log(matrix.matrix); // Output: [1, 2, 99, 4]
+    * }
+    */
+    setElement(index, value) {
+      if (index >= 0 && index < this.matrix.length) this.matrix[index] = value;
+      return this;
+    }
+    /**
+    * Resets the current matrix to an identity matrix.
+    *
+    * This method replaces the current matrix with an identity matrix of the same dimensions.
+    * An identity matrix is a square matrix with ones on the main diagonal and zeros elsewhere.
+    * This is useful for resetting transformations or starting fresh with a clean matrix.
+    *
+    * @returns {Matrix} The current instance of the Matrix class, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Resetting a 4x4 matrix to an identity matrix
+    * const matrix = new p5.Matrix(4);
+    * matrix.scale(2, 2, 2); // Apply some transformations
+    * console.log(matrix.matrix); // Output: Transformed matrix
+    * matrix.reset(); // Reset to identity matrix
+    * console.log(matrix.matrix); // Output: Identity matrix
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4);
+    *   matrix.scale(2, 2, 2); // Apply scaling transformation
+    *   console.log("Before reset:", matrix.matrix);
+    *   matrix.reset(); // Reset to identity matrix
+    *   console.log("After reset:", matrix.matrix);
+    * }
+    */
+    reset() {
+      this.matrix = this.#createIdentityMatrix(this.#sqDimention);
+      return this;
+    }
+    /**
+    * Replace the entire contents of a NxN matrix.
+    *
+    * This method allows you to replace the values of the current matrix with
+    * those from another matrix, an array, or individual arguments. The input
+    * can be a `Matrix` instance, an array of numbers, or individual numbers
+    * that match the dimensions of the current matrix. The values are copied
+    * without referencing the source object, ensuring that the original input
+    * remains unchanged.
+    *
+    * If the input dimensions do not match the current matrix, an error will
+    * be thrown to ensure consistency.
+    *
+    * @param {Matrix|Float32Array|Number[]} [inMatrix] - The input matrix, array,
+    * or individual numbers to replace the current matrix values.
+    * @returns {Matrix} The current instance of the Matrix class, allowing for
+    * method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Replacing the contents of a matrix with another matrix
+    * const matrix1 = new p5.Matrix([1, 2, 3, 4]);
+    * const matrix2 = new p5.Matrix([5, 6, 7, 8]);
+    * matrix1.set(matrix2);
+    * console.log(matrix1.matrix); // Output: [5, 6, 7, 8]
+    *
+    * // Replacing the contents of a matrix with an array
+    * const matrix = new p5.Matrix([1, 2, 3, 4]);
+    * matrix.set([9, 10, 11, 12]);
+    * console.log(matrix.matrix); // Output: [9, 10, 11, 12]
+    *
+    * // Replacing the contents of a matrix with individual numbers
+    * const matrix = new p5.Matrix(4); // Creates a 4x4 identity matrix
+    * matrix.set(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
+    * console.log(matrix.matrix); // Output: [1, 2, 3, ..., 16]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4]);
+    *   console.log("Before set:", matrix.matrix);
+    *   matrix.set([5, 6, 7, 8]);
+    *   console.log("After set:", matrix.matrix); // Output: [5, 6, 7, 8]
+    * }
+    */
+    set(inMatrix) {
+      let refArray = GLMAT_ARRAY_TYPE2.from([...arguments]);
+      if (inMatrix instanceof Matrix2) refArray = GLMAT_ARRAY_TYPE2.from(inMatrix.matrix);
+      else if (isMatrixArray2(inMatrix)) refArray = GLMAT_ARRAY_TYPE2.from(inMatrix);
+      if (refArray.length !== this.matrix.length) {
+        this._friendlyError(`Expected same dimensions values but received different ${refArray.length}.`, "p5.Matrix.set");
+        return this;
+      }
+      this.matrix = refArray;
+      return this;
+    }
+    /**
+    * Gets a copy of the matrix, returns a p5.Matrix object.
+    *
+    * This method creates a new instance of the `Matrix` class and copies the
+    * current matrix values into it. The returned matrix is independent of the
+    * original, meaning changes to the copy will not affect the original matrix.
+    *
+    * This is useful when you need to preserve the current state of a matrix
+    * while performing operations on a duplicate.
+    *
+    * @return {p5.Matrix} A new instance of the `Matrix` class containing the
+    *                     same values as the original matrix.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const originalMatrix = new p5.Matrix([1, 2, 3, 4]);
+    *   const copiedMatrix = originalMatrix.get();
+    *   console.log("Original Matrix:", originalMatrix.matrix); // Output: [1, 2, 3, 4]
+    *   console.log("Copied Matrix:", copiedMatrix.matrix); // Output: [1, 2, 3, 4]
+    *
+    *   // Modify the copied matrix
+    *   copiedMatrix.setElement(2, 99);
+    *   console.log("Modified Copied Matrix:", copiedMatrix.matrix); // Output: [1, 2, 99, 4]
+    *   console.log("Original Matrix remains unchanged:", originalMatrix.matrix); // Output: [1, 2, 3, 4]
+    * }
+    */
+    get() {
+      return new Matrix2(this.matrix);
+    }
+    /**
+    * Return a copy of this matrix.
+    * If this matrix is 4x4, a 4x4 matrix with exactly the same entries will be
+    * generated. The same is true if this matrix is 3x3 or any NxN matrix.
+    *
+    * This method is useful when you need to preserve the current state of a matrix
+    * while performing operations on a duplicate. The returned matrix is independent
+    * of the original, meaning changes to the copy will not affect the original matrix.
+    *
+    * @return {p5.Matrix}   The result matrix.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const originalMatrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const copiedMatrix = originalMatrix.copy();
+    *   console.log("Original Matrix:", originalMatrix.matrix);
+    *   console.log("Copied Matrix:", copiedMatrix.matrix);
+    *
+    *   // Modify the copied matrix
+    *   copiedMatrix.setElement(4, 99);
+    *   console.log("Modified Copied Matrix:", copiedMatrix.matrix);
+    *   console.log("Original Matrix remains unchanged:", originalMatrix.matrix);
+    * }
+    */
+    copy() {
+      return new Matrix2(this.matrix);
+    }
+    /**
+    * Creates a copy of the current matrix instance.
+    * This method is useful when you need a duplicate of the matrix
+    * without modifying the original one.
+    *
+    * @returns {Matrix} A new matrix instance that is a copy of the current matrix.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const originalMatrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const clonedMatrix = originalMatrix.clone();
+    *   console.log("Original Matrix:", originalMatrix.matrix);
+    *   console.log("Cloned Matrix:", clonedMatrix.matrix);
+    *
+    *   // Modify the cloned matrix
+    *   clonedMatrix.setElement(4, 99);
+    *   console.log("Modified Cloned Matrix:", clonedMatrix.matrix);
+    *   console.log("Original Matrix remains unchanged:", originalMatrix.matrix);
+    * }
+    */
+    clone() {
+      return this.copy();
+    }
+    /**
+    * Returns the diagonal elements of the matrix in the form of an array.
+    * A NxN matrix will return an array of length N.
+    *
+    * This method extracts the diagonal elements of the matrix, which are the
+    * elements where the row index equals the column index. For example, in a
+    * 3x3 matrix:
+    * ```
+    * [
+    *   1, 2, 3,
+    *   4, 5, 6,
+    *   7, 8, 9
+    * ]
+    * ```
+    * The diagonal elements are [1, 5, 9].
+    *
+    * This is useful for operations that require the main diagonal of a matrix,
+    * such as calculating the trace of a matrix or verifying if a matrix is diagonal.
+    *
+    * @return {Number[]} An array obtained by arranging the diagonal elements
+    *                    of the matrix in ascending order of index.
+    *
+    * @example
+    * // META:norender
+    * // Extracting the diagonal elements of a matrix
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const diagonal = matrix.diagonal(); // [1, 5, 9]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const diagonal = matrix.diagonal();
+    *   console.log("Diagonal elements:", diagonal); // Output: [1, 5, 9]
+    * }
+    */
+    diagonal() {
+      const diagonal = [];
+      for (let i = 0; i < this.#sqDimention; i++) diagonal.push(this.matrix[i * (this.#sqDimention + 1)]);
+      return diagonal;
+    }
+    /**
+    * This function is only for 3x3 matrices A function that returns a row vector of a NxN matrix.
+    *
+    * This method extracts a specific row from the matrix and returns it as a `p5.Vector`.
+    * The row is determined by the `columnIndex` parameter, which specifies the column
+    * index of the matrix. This is useful for operations that require working with
+    * individual rows of a matrix, such as row transformations or dot products.
+    *
+    * @param {Number} columnIndex - The index of the column to extract as a row vector.
+    *                               Must be a non-negative integer less than the matrix dimension.
+    * @return {p5.Vector} A `p5.Vector` representing the extracted row of the matrix.
+    *
+    * @example
+    * // META:norender
+    * // Extracting a row vector from a 3x3 matrix
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const rowVector = matrix.row(1); // Returns a vector [2, 5, 8]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const rowVector = matrix.row(1); // Extract the second row (index 1)
+    *   console.log("Row Vector:", rowVector.toString()); // Output: Row Vector: [2, 5, 8]
+    * }
+    */
+    row(columnIndex) {
+      const columnVector = [];
+      for (let i = 0; i < this.#sqDimention; i++) columnVector.push(this.matrix[i * this.#sqDimention + columnIndex]);
+      return new Vector(...columnVector);
+    }
+    /**
+    * A function that returns a column vector of a NxN matrix.
+    *
+    * This method extracts a specific column from the matrix and returns it as a `p5.Vector`.
+    * The column is determined by the `rowIndex` parameter, which specifies the row index
+    * of the matrix. This is useful for operations that require working with individual
+    * columns of a matrix, such as column transformations or dot products.
+    *
+    * @param {Number} rowIndex - The index of the row to extract as a column vector.
+    *                             Must be a non-negative integer less than the matrix dimension.
+    * @return {p5.Vector} A `p5.Vector` representing the extracted column of the matrix.
+    *
+    * @example
+    * // META:norender
+    * // Extracting a column vector from a 3x3 matrix
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const columnVector = matrix.column(1); // Returns a vector [4, 5, 6]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const columnVector = matrix.column(1); // Extract the second column (index 1)
+    *   console.log("Column Vector:", columnVector.toString()); // Output: Column Vector: [4, 5, 6]
+    * }
+    */
+    column(rowIndex) {
+      const rowVector = [];
+      for (let i = 0; i < this.#sqDimention; i++) rowVector.push(this.matrix[rowIndex * this.#sqDimention + i]);
+      return new Vector(...rowVector);
+    }
+    /**
+    * Transposes the given matrix `a` based on the square dimension of the matrix.
+    *
+    * This method rearranges the elements of the matrix such that the rows become columns
+    * and the columns become rows. It handles matrices of different dimensions (4x4, 3x3, NxN)
+    * by delegating to specific transpose methods for each case.
+    *
+    * If no argument is provided, the method transposes the current matrix instance.
+    * If an argument is provided, it transposes the given matrix `a` and updates the current matrix.
+    *
+    * @param {Array} [a] - The matrix to be transposed. It should be a 2D array where each sub-array represents a row.
+    *                      If omitted, the current matrix instance is transposed.
+    * @returns {Matrix} - The current instance of the Matrix class, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Transposing a 3x3 matrix
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * matrix.transpose();
+    * console.log(matrix.matrix); // Output: [1, 4, 7, 2, 5, 8, 3, 6, 9]
+    *
+    * // Transposing a 4x4 matrix
+    * const matrix4x4 = new p5.Matrix(4);
+    * matrix4x4.transpose();
+    * console.log(matrix4x4.matrix); // Output: Transposed 4x4 identity matrix
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   console.log("Before transpose:", matrix.matrix);
+    *   matrix.transpose();
+    *   console.log("After transpose:", matrix.matrix); // Output: [1, 4, 7, 2, 5, 8, 3, 6, 9]
+    * }
+    */
+    transpose(a) {
+      if (this.#sqDimention === 4) return this.#transpose4x4(a);
+      else if (this.#sqDimention === 3) return this.#transpose3x3(a);
+      else return this.#transposeNxN(a);
+    }
+    /**
+    * Multiplies the current matrix with another matrix or matrix-like array.
+    *
+    * This method supports several types of input:
+    * - Another Matrix instance
+    * - A matrix-like array (must be a perfect square, e.g., 4x4 or 3x3)
+    * - Multiple arguments that form a perfect square matrix
+    *
+    * If the input is the same as the current matrix, a copy is made to avoid modifying the original matrix.
+    *
+    * The method determines the appropriate multiplication strategy based on the dimensions of the current matrix
+    * and the input matrix. It supports 3x3, 4x4, and NxN matrices.
+    *
+    * @param {Matrix|Array|...number} multMatrix - The matrix or matrix-like array to multiply with.
+    * @returns {Matrix|undefined} The resulting matrix after multiplication, or undefined if the input is invalid.
+    * @chainable
+    *
+    * @example
+    * // META:norender
+    * // Multiplying two 3x3 matrices
+    * const matrix1 = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const matrix2 = new p5.Matrix([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    * matrix1.mult(matrix2);
+    * console.log(matrix1.matrix); // Output: [30, 24, 18, 84, 69, 54, 138, 114, 90]
+    *
+    * // Multiplying a 4x4 matrix with another 4x4 matrix
+    * const matrix4x4_1 = new p5.Matrix(4); // Identity matrix
+    * const matrix4x4_2 = new p5.Matrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 1]);
+    * matrix4x4_1.mult(matrix4x4_2);
+    * console.log(matrix4x4_1.matrix); // Output: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 1]
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix1 = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const matrix2 = new p5.Matrix([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    *   console.log("Before multiplication:", matrix1.matrix);
+    *   matrix1.mult(matrix2);
+    *   console.log("After multiplication:", matrix1.matrix); // Output: [30, 24, 18, 84, 69, 54, 138, 114, 90]
+    * }
+    */
+    mult(multMatrix) {
+      let _src;
+      if (multMatrix === this || multMatrix === this.matrix) _src = this.copy().matrix;
+      else if (multMatrix instanceof Matrix2) _src = multMatrix.matrix;
+      else if (isMatrixArray2(multMatrix) && isPerfectSquare(multMatrix)) _src = multMatrix;
+      else if (isPerfectSquare(Array.from(arguments))) _src = Array.from(arguments);
+      else return;
+      if (this.#sqDimention === 4 && _src.length === 16) return this.#mult4x4(_src);
+      else if (this.#sqDimention === 3 && _src.length === 9) return this.#mult3x3(_src);
+      else return this.#multNxN(_src);
+    }
+    /**
+    * Takes a vector and returns the vector resulting from multiplying to that vector by this matrix from left. This function is only for 3x3 matrices.
+    *
+    * This method applies the current 3x3 matrix to a given vector, effectively
+    * transforming the vector using the matrix. The resulting vector is returned
+    * as a new vector or stored in the provided target vector.
+    *
+    * @param {p5.Vector} multVector - The vector to which this matrix applies.
+    * @param {p5.Vector} [target] - The vector to receive the result. If not provided,
+    *                               a copy of the input vector will be created and returned.
+    * @return {p5.Vector} - The transformed vector after applying the matrix.
+    *
+    * @example
+    * // META:norender
+    * // Multiplying a 3x3 matrix with a vector
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const vector = new p5.Vector(1, 2, 3);
+    * const result = matrix.multiplyVec(vector);
+    * console.log(result.toString()); // Output: Transformed vector
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   const vector = new p5.Vector(1, 2, 3);
+    *   const result = matrix.multiplyVec(vector);
+    *   console.log("Original Vector:", vector.toString()); // Output : Original Vector: [1, 2, 3]
+    *   console.log("Transformed Vector:", result.toString()); // Output : Transformed Vector: [30, 36, 42]
+    * }
+    */
+    multiplyVec(multVector, target) {
+      if (target === void 0) target = multVector.copy();
+      for (let i = 0; i < this.#sqDimention; i++) target.values[i] = this.row(i).dot(multVector);
+      return target;
+    }
+    /**
+    * Inverts a given matrix.
+    *
+    * This method inverts a matrix based on its dimensions. Currently, it supports
+    * 3x3 and 4x4 matrices. If the matrix dimension is greater than 4, an error is thrown.
+    *
+    * For 4x4 matrices, it uses a specialized algorithm to compute the inverse.
+    * For 3x3 matrices, it uses a different algorithm optimized for smaller matrices.
+    *
+    * If the matrix is singular (non-invertible), the method will return `null`.
+    *
+    * @param {Array} a - The matrix to be inverted. It should be a 2D array representing the matrix.
+    * @returns {Array|null} - The inverted matrix, or `null` if the matrix is singular.
+    * @throws {Error} - Throws an error if the matrix dimension is greater than 4.
+    *
+    * @example
+    * // META:norender
+    * // Inverting a 3x3 matrix
+    * const matrix = new p5.Matrix([1, 2, 3, 0, 1, 4, 5, 6, 0]);
+    * const invertedMatrix = matrix.invert();
+    * console.log(invertedMatrix.matrix); // Output: Inverted 3x3 matrix
+    *
+    * // Inverting a 4x4 matrix
+    * const matrix4x4 = new p5.Matrix(4); // Identity matrix
+    * matrix4x4.scale(2, 2, 2);
+    * const invertedMatrix4x4 = matrix4x4.invert();
+    * console.log(invertedMatrix4x4.matrix); // Output: Inverted 4x4 matrix
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *
+    *   const matrix = new p5.Matrix([1, 2, 3, 0, 1, 4, 5, 6, 0]);
+    *   console.log("Original Matrix:", matrix.matrix);
+    *   const invertedMatrix = matrix.invert();
+    *   if (invertedMatrix) {
+    *     console.log("Inverted Matrix:", invertedMatrix.matrix);
+    *   } else {
+    *     console.log("Matrix is singular and cannot be inverted.");
+    *   }
+    * }
+    */
+    invert(a) {
+      if (this.#sqDimention === 4) return this.#invert4x4(a);
+      else if (this.#sqDimention === 3) return this.#invert3x3(a);
+      else throw new Error("Invert is not implemented for N>4 at the moment, we are working on it");
+    }
+    /**
+    * Creates a 3x3 matrix whose entries are the top left 3x3 part and returns it. This function is only for 4x4 matrices.
+    *
+    * This method extracts the top-left 3x3 portion of a 4x4 matrix and creates a new
+    * 3x3 matrix from it. This is particularly useful in 3D graphics for operations
+    * that require only the rotational or scaling components of a transformation matrix.
+    *
+    * If the current matrix is not 4x4, an error is thrown to ensure the method is used
+    * correctly. The resulting 3x3 matrix is independent of the original matrix, meaning
+    * changes to the new matrix will not affect the original.
+    *
+    * @return {p5.Matrix} A new 3x3 matrix containing the top-left portion of the original 4x4 matrix.
+    * @throws {Error} If the current matrix is not 4x4.
+    *
+    * @example
+    * // META:norender
+    * // Extracting a 3x3 submatrix from a 4x4 matrix
+    * const matrix4x4 = new p5.Matrix(4); // Creates a 4x4 identity matrix
+    * matrix4x4.scale(2, 2, 2); // Apply scaling transformation
+    * const subMatrix3x3 = matrix4x4.createSubMatrix3x3();
+    * console.log("Original 4x4 Matrix:", matrix4x4.matrix);
+    * console.log("Extracted 3x3 Submatrix:", subMatrix3x3.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix4x4 = new p5.Matrix(4); // Creates a 4x4 identity matrix
+    *   matrix4x4.scale(2, 2, 2); // Apply scaling transformation
+    *   console.log("Original 4x4 Matrix:", matrix4x4.matrix);
+    *
+    *   const subMatrix3x3 = matrix4x4.createSubMatrix3x3();
+    *   console.log("Extracted 3x3 Submatrix:", subMatrix3x3.matrix);
+    * }
+    */
+    createSubMatrix3x3() {
+      if (this.#sqDimention === 4) {
+        const result = new Matrix2(3);
+        result.mat3[0] = this.matrix[0];
+        result.mat3[1] = this.matrix[1];
+        result.mat3[2] = this.matrix[2];
+        result.mat3[3] = this.matrix[4];
+        result.mat3[4] = this.matrix[5];
+        result.mat3[5] = this.matrix[6];
+        result.mat3[6] = this.matrix[8];
+        result.mat3[7] = this.matrix[9];
+        result.mat3[8] = this.matrix[10];
+        return result;
+      } else throw new Error("Matrix dimension must be 4 to create a 3x3 submatrix.");
+    }
+    /**
+    * Converts a 4×4 matrix to its 3×3 inverse transpose transform.
+    * This is commonly used in MVMatrix to NMatrix conversions, particularly
+    * in 3D graphics for transforming normal vectors.
+    *
+    * This method extracts the top-left 3×3 portion of a 4×4 matrix, inverts it,
+    * and then transposes the result. If the matrix is singular (non-invertible),
+    * the resulting matrix will be zeroed out.
+    *
+    * @param  {p5.Matrix} mat4 - The 4×4 matrix to be converted.
+    * @returns {Matrix} The current instance of the Matrix class, allowing for method chaining.
+    * @throws {Error} If the current matrix is not 3×3.
+    *
+    * @example
+    * // META:norender
+    * // Converting a 4×4 matrix to its 3×3 inverse transpose
+    * const mat4 = new p5.Matrix(4); // Create a 4×4 identity matrix
+    * mat4.scale(2, 2, 2); // Apply scaling transformation
+    * const mat3 = new p5.Matrix(3); // Create a 3×3 matrix
+    * mat3.inverseTranspose4x4(mat4);
+    * console.log("Converted 3×3 Matrix:", mat3.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const mat4 = new p5.Matrix(4); // Create a 4×4 identity matrix
+    *   mat4.scale(2, 2, 2); // Apply scaling transformation
+    *   console.log("Original 4×4 Matrix:", mat4.matrix);
+    *
+    *   const mat3 = new p5.Matrix(3); // Create a 3×3 matrix
+    *   mat3.inverseTranspose4x4(mat4);
+    *   console.log("Converted 3×3 Matrix:", mat3.matrix);
+    * }
+    */
+    inverseTranspose4x4({ mat4 }) {
+      if (this.#sqDimention !== 3) throw new Error("This function only works with 3\xD73 matrices.");
+      else {
+        this.matrix[0] = mat4[0];
+        this.matrix[1] = mat4[1];
+        this.matrix[2] = mat4[2];
+        this.matrix[3] = mat4[4];
+        this.matrix[4] = mat4[5];
+        this.matrix[5] = mat4[6];
+        this.matrix[6] = mat4[8];
+        this.matrix[7] = mat4[9];
+        this.matrix[8] = mat4[10];
+      }
+      const inverse = this.invert();
+      if (inverse) inverse.transpose(this.matrix);
+      else for (let i = 0; i < 9; i++) this.matrix[i] = 0;
+      return this;
+    }
+    /**
+    * Applies a transformation matrix to the current matrix.
+    *
+    * This method multiplies the current matrix by another matrix, which can be provided
+    * in several forms: another Matrix instance, an array representing a matrix, or as
+    * individual arguments representing the elements of a 4x4 matrix.
+    *
+    * This operation is useful for combining transformations such as translation, rotation,
+    * scaling, and perspective projection into a single matrix. By applying a transformation
+    * matrix, you can modify the current matrix to represent a new transformation.
+    *
+    * @param {Matrix|Array|number} multMatrix - The matrix to multiply with. This can be:
+    *   - An instance of the Matrix class.
+    *   - An array of 16 numbers representing a 4x4 matrix.
+    *   - 16 individual numbers representing the elements of a 4x4 matrix.
+    * @returns {Matrix} The current matrix after applying the transformation.
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Assuming `matrix` is an instance of Matrix
+    *   const anotherMatrix = new p5.Matrix(4);
+    *   const anotherMatrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    *   matrix.apply(anotherMatrix);
+    *
+    *   // Applying a transformation using an array
+    *   const matrixArray = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    *   matrix.apply(matrixArray);
+    *
+    *   // Applying a transformation using individual arguments
+    *   matrix.apply(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    *
+    *
+    *   // Create a 4x4 identity matrix
+    *   const matrix = new p5.Matrix(4);
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Create a scaling transformation matrix
+    *   const scalingMatrix = new p5.Matrix([2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1]);
+    *
+    *   // Apply the scaling transformation
+    *   matrix.apply(scalingMatrix);
+    *   console.log("After Scaling Transformation:", matrix.matrix);
+    *
+    *   // Apply a translation transformation using an array
+    *   const translationMatrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 5, 5, 1];
+    *   matrix.apply(translationMatrix);
+    *   console.log("After Translation Transformation:", matrix.matrix);
+    * }
+    */
+    apply(multMatrix) {
+      let _src;
+      if (multMatrix === this || multMatrix === this.matrix) _src = this.copy().matrix;
+      else if (multMatrix instanceof Matrix2) _src = multMatrix.matrix;
+      else if (isMatrixArray2(multMatrix)) _src = multMatrix;
+      else if (arguments.length === 16) _src = arguments;
+      else return;
+      const mat4 = this.matrix;
+      const m0 = mat4[0];
+      const m4 = mat4[4];
+      const m8 = mat4[8];
+      const m12 = mat4[12];
+      mat4[0] = _src[0] * m0 + _src[1] * m4 + _src[2] * m8 + _src[3] * m12;
+      mat4[4] = _src[4] * m0 + _src[5] * m4 + _src[6] * m8 + _src[7] * m12;
+      mat4[8] = _src[8] * m0 + _src[9] * m4 + _src[10] * m8 + _src[11] * m12;
+      mat4[12] = _src[12] * m0 + _src[13] * m4 + _src[14] * m8 + _src[15] * m12;
+      const m1 = mat4[1];
+      const m5 = mat4[5];
+      const m9 = mat4[9];
+      const m13 = mat4[13];
+      mat4[1] = _src[0] * m1 + _src[1] * m5 + _src[2] * m9 + _src[3] * m13;
+      mat4[5] = _src[4] * m1 + _src[5] * m5 + _src[6] * m9 + _src[7] * m13;
+      mat4[9] = _src[8] * m1 + _src[9] * m5 + _src[10] * m9 + _src[11] * m13;
+      mat4[13] = _src[12] * m1 + _src[13] * m5 + _src[14] * m9 + _src[15] * m13;
+      const m2 = mat4[2];
+      const m6 = mat4[6];
+      const m10 = mat4[10];
+      const m14 = mat4[14];
+      mat4[2] = _src[0] * m2 + _src[1] * m6 + _src[2] * m10 + _src[3] * m14;
+      mat4[6] = _src[4] * m2 + _src[5] * m6 + _src[6] * m10 + _src[7] * m14;
+      mat4[10] = _src[8] * m2 + _src[9] * m6 + _src[10] * m10 + _src[11] * m14;
+      mat4[14] = _src[12] * m2 + _src[13] * m6 + _src[14] * m10 + _src[15] * m14;
+      const m3 = mat4[3];
+      const m7 = mat4[7];
+      const m11 = mat4[11];
+      const m15 = mat4[15];
+      mat4[3] = _src[0] * m3 + _src[1] * m7 + _src[2] * m11 + _src[3] * m15;
+      mat4[7] = _src[4] * m3 + _src[5] * m7 + _src[6] * m11 + _src[7] * m15;
+      mat4[11] = _src[8] * m3 + _src[9] * m7 + _src[10] * m11 + _src[11] * m15;
+      mat4[15] = _src[12] * m3 + _src[13] * m7 + _src[14] * m11 + _src[15] * m15;
+      return this;
+    }
+    /**
+    * Scales a p5.Matrix by scalars or a vector.
+    *
+    * This method applies a scaling transformation to the current matrix.
+    * Scaling is a transformation that enlarges or shrinks objects by a scale factor
+    * along the x, y, and z axes. The scale factors can be provided as individual
+    * numbers, an array, or a `p5.Vector`.
+    *
+    * If a `p5.Vector` or an array is provided, the x, y, and z components are extracted
+    * from it. If the z component is not provided, it defaults to 1 (no scaling along the z-axis).
+    *
+    * @param {p5.Vector|Float32Array|Number[]} s - The vector or scalars to scale by.
+    *                                              Can be a `p5.Vector`, an array, or individual numbers.
+    * @returns {Matrix} The current instance of the Matrix class, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Scaling a matrix by individual scalars
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.scale(2, 3, 4); // Scale by 2 along x, 3 along y, and 4 along z
+    * console.log(matrix.matrix);
+    *
+    * // Scaling a matrix by a p5.Vector
+    * const scaleVector = new p5.Vector(2, 3, 4);
+    * matrix.scale(scaleVector);
+    * console.log(matrix.matrix);
+    *
+    * // Scaling a matrix by an array
+    * const scaleArray = [2, 3, 4];
+    * matrix.scale(scaleArray);
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Scale the matrix by individual scalars
+    *   matrix.scale(2, 3, 4);
+    *   console.log("Scaled Matrix (2, 3, 4):", matrix.matrix);
+    *
+    *   // Scale the matrix by a p5.Vector
+    *   const scaleVector = new p5.Vector(1.5, 2.5, 3.5);
+    *   matrix.scale(scaleVector);
+    *   console.log("Scaled Matrix (Vector):", matrix.matrix);
+    *
+    *   // Scale the matrix by an array
+    *   const scaleArray = [0.5, 0.5, 0.5];
+    *   matrix.scale(scaleArray);
+    *   console.log("Scaled Matrix (Array):", matrix.matrix);
+    * }
+    */
+    scale(x, y, z) {
+      if (x instanceof Vector) {
+        y = x.y;
+        z = x.z;
+        x = x.x;
+      } else if (x instanceof Array) {
+        y = x[1];
+        z = x[2];
+        x = x[0];
+      }
+      this.matrix[0] *= x;
+      this.matrix[1] *= x;
+      this.matrix[2] *= x;
+      this.matrix[3] *= x;
+      this.matrix[4] *= y;
+      this.matrix[5] *= y;
+      this.matrix[6] *= y;
+      this.matrix[7] *= y;
+      this.matrix[8] *= z;
+      this.matrix[9] *= z;
+      this.matrix[10] *= z;
+      this.matrix[11] *= z;
+      return this;
+    }
+    /**
+    * Rotate the Matrix around a specified axis by a given angle.
+    *
+    * This method applies a rotation transformation to the matrix, modifying its orientation
+    * in 3D space. The rotation is performed around the provided axis, which can be defined
+    * as a `p5.Vector` or an array of numbers representing the x, y, and z components of the axis.
+    * Rotate our Matrix around an axis by the given angle.
+    * @param  {Number} a The angle of rotation in radians.
+    *                    Angles in radians are a measure of rotation, where 2π radians
+    *                    represent a full circle (360 degrees). For example:
+    *                    - π/2 radians = 90 degrees (quarter turn)
+    *                    - π radians = 180 degrees (half turn)
+    *                    - 2π radians = 360 degrees (full turn)
+    *                    Use `Math.PI` for π or `p5`'s `PI` constant if using p5.js.
+    * @param  {p5.Vector|Number[]} axis The axis or axes to rotate around.
+    *                                   This defines the direction of the rotation.
+    *                                   - If using a `p5.Vector`, it should represent
+    *                                     the x, y, and z components of the axis.
+    *                                   - If using an array, it should be in the form
+    *                                     [x, y, z], where x, y, and z are numbers.
+    *                                   For example:
+    *                                   - [1, 0, 0] rotates around the x-axis.
+    *                                   - [0, 1, 0] rotates around the y-axis.
+    *                                   - [0, 0, 1] rotates around the z-axis.   *
+    * @chainable
+    * inspired by Toji's gl-matrix lib, mat4 rotation
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix.slice().toString()); // [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+    *
+    *   // Translate the matrix by a 3D vector
+    *   matrix.rotate4x4(Math.PI, [1,0,0]);
+    *   console.log("After rotation of PI degrees on vector [1,0,0]:", matrix.matrix.slice().toString()); // [1,0,0,0,0,-1,1.2246468525851679e-16,0,0,-1.2246468525851679e-16,-1,0,0,0,0,1]
+    * }
+    */
+    rotate4x4(a, x, y, z) {
+      if (x instanceof Vector) {
+        y = x.y;
+        z = x.z;
+        x = x.x;
+      } else if (x instanceof Array) {
+        y = x[1];
+        z = x[2];
+        x = x[0];
+      }
+      const len = Math.sqrt(x * x + y * y + z * z);
+      x *= 1 / len;
+      y *= 1 / len;
+      z *= 1 / len;
+      const a00 = this.matrix[0];
+      const a01 = this.matrix[1];
+      const a02 = this.matrix[2];
+      const a03 = this.matrix[3];
+      const a10 = this.matrix[4];
+      const a11 = this.matrix[5];
+      const a12 = this.matrix[6];
+      const a13 = this.matrix[7];
+      const a20 = this.matrix[8];
+      const a21 = this.matrix[9];
+      const a22 = this.matrix[10];
+      const a23 = this.matrix[11];
+      const sA = Math.sin(a);
+      const cA = Math.cos(a);
+      const tA = 1 - cA;
+      const b00 = x * x * tA + cA;
+      const b01 = y * x * tA + z * sA;
+      const b02 = z * x * tA - y * sA;
+      const b10 = x * y * tA - z * sA;
+      const b11 = y * y * tA + cA;
+      const b12 = z * y * tA + x * sA;
+      const b20 = x * z * tA + y * sA;
+      const b21 = y * z * tA - x * sA;
+      const b22 = z * z * tA + cA;
+      this.matrix[0] = a00 * b00 + a10 * b01 + a20 * b02;
+      this.matrix[1] = a01 * b00 + a11 * b01 + a21 * b02;
+      this.matrix[2] = a02 * b00 + a12 * b01 + a22 * b02;
+      this.matrix[3] = a03 * b00 + a13 * b01 + a23 * b02;
+      this.matrix[4] = a00 * b10 + a10 * b11 + a20 * b12;
+      this.matrix[5] = a01 * b10 + a11 * b11 + a21 * b12;
+      this.matrix[6] = a02 * b10 + a12 * b11 + a22 * b12;
+      this.matrix[7] = a03 * b10 + a13 * b11 + a23 * b12;
+      this.matrix[8] = a00 * b20 + a10 * b21 + a20 * b22;
+      this.matrix[9] = a01 * b20 + a11 * b21 + a21 * b22;
+      this.matrix[10] = a02 * b20 + a12 * b21 + a22 * b22;
+      this.matrix[11] = a03 * b20 + a13 * b21 + a23 * b22;
+      return this;
+    }
+    /**
+    * Translates the current matrix by a given vector.
+    *
+    * This method applies a translation transformation to the current matrix.
+    * Translation moves the matrix by a specified amount along the x, y, and z axes.
+    * The input vector can be a 2D or 3D vector. If the z-component is not provided,
+    * it defaults to 0, meaning no translation along the z-axis.
+    *
+    * @param {Number[]} v - A vector representing the translation. It should be an array
+    *                       with two or three elements: [x, y, z]. The z-component is optional.
+    * @returns {Matrix} The current instance of the Matrix class, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Translating a matrix by a 3D vector
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.translate([10, 20, 30]); // Translate by 10 units along x, 20 along y, and 30 along z
+    * console.log(matrix.matrix);
+    *
+    * // Translating a matrix by a 2D vector
+    * matrix.translate([5, 15]); // Translate by 5 units along x and 15 along y
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix.slice().toString()); // [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+    *
+    *   // Translate the matrix by a 3D vector
+    *   matrix.translate([10, 20, 30]);
+    *   console.log("After 3D Translation (10, 20, 30):", matrix.matrix.slice().toString()); // [1,0,0,0,0,1,0,0,0,0,1,0,10,20,30,1]
+    *
+    *   // Translate the matrix by a 2D vector
+    *   matrix.translate([5, 15]);
+    *   console.log("After 2D Translation (5, 15):", matrix.matrix.slice().toString()); // [1,0,0,0,0,1,0,0,0,0,1,0,15,35,30,1]
+    * }
+    */
+    translate(v) {
+      const x = v[0], y = v[1], z = v[2] || 0;
+      this.matrix[12] += this.matrix[0] * x + this.matrix[4] * y + this.matrix[8] * z;
+      this.matrix[13] += this.matrix[1] * x + this.matrix[5] * y + this.matrix[9] * z;
+      this.matrix[14] += this.matrix[2] * x + this.matrix[6] * y + this.matrix[10] * z;
+      this.matrix[15] += this.matrix[3] * x + this.matrix[7] * y + this.matrix[11] * z;
+      return this;
+    }
+    /**
+    * Rotates the matrix around the X-axis by a given angle.
+    *
+    * This method modifies the current matrix to apply a rotation transformation
+    * around the X-axis. The rotation angle is specified in radians.
+    *
+    * Rotating around the X-axis means that the Y and Z coordinates of the matrix
+    * are transformed while the X coordinates remain unchanged. This is commonly
+    * used in 3D graphics to create animations or transformations along the X-axis.
+    *
+    * @param {Number} a - The angle in radians to rotate the matrix by.
+    *
+    * @example
+    * // META:norender
+    * // Rotating a matrix around the X-axis
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.rotateX(Math.PI / 4); // Rotate 45 degrees around the X-axis
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Rotate the matrix 45 degrees (PI/4 radians) around the X-axis
+    *   matrix.rotateX(Math.PI / 4);
+    *   console.log("After Rotation (X-axis, 45 degrees):", matrix.matrix);
+    * }
+    */
+    rotateX(a) {
+      this.rotate4x4(a, 1, 0, 0);
+    }
+    /**
+    * Rotates the matrix around the Y-axis by a given angle.
+    *
+    * This method modifies the current matrix to apply a rotation transformation
+    * around the Y-axis. The rotation is performed in 3D space, and the angle
+    * is specified in radians. Rotating around the Y-axis means that the X and Z
+    * coordinates of the matrix are transformed while the Y coordinates remain
+    * unchanged. This is commonly used in 3D graphics to create animations or
+    * transformations along the Y-axis.
+    *
+    * @param {Number} a - The angle in radians to rotate the matrix by. Positive
+    * values rotate the matrix counterclockwise, and negative values rotate it
+    * clockwise.
+    *
+    * @example
+    * // META:norender
+    * // Rotating a matrix around the Y-axis
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.rotateY(Math.PI / 4); // Rotate 45 degrees around the Y-axis
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Rotate the matrix 45 degrees (PI/4 radians) around the Y-axis
+    *   matrix.rotateY(Math.PI / 4);
+    *   console.log("After Rotation (Y-axis, 45 degrees):", matrix.matrix);
+    * }
+    */
+    rotateY(a) {
+      this.rotate4x4(a, 0, 1, 0);
+    }
+    /**
+    * Rotates the matrix around the Z-axis by a given angle.
+    *
+    * This method modifies the current matrix to apply a rotation transformation
+    * around the Z-axis. The rotation is performed in a 4x4 matrix context, which
+    * is commonly used in 3D graphics to handle transformations. Rotating around
+    * the Z-axis means that the X and Y coordinates of the matrix are transformed
+    * while the Z coordinates remain unchanged.
+    *
+    * @param {Number} a - The angle in radians to rotate the matrix by. Positive
+    * values rotate the matrix counterclockwise, and negative values rotate it
+    * clockwise.
+    *
+    * @returns {Matrix} The current instance of the Matrix class, allowing for
+    * method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Rotating a matrix around the Z-axis
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.rotateZ(Math.PI / 4); // Rotate 45 degrees around the Z-axis
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Rotate the matrix 45 degrees (PI/4 radians) around the Z-axis
+    *   matrix.rotateZ(Math.PI / 4);
+    *   console.log("After Rotation (Z-axis, 45 degrees):", matrix.matrix);
+    * }
+    */
+    rotateZ(a) {
+      this.rotate4x4(a, 0, 0, 1);
+    }
+    /**
+    * Sets the perspective projection matrix.
+    *
+    * This method modifies the current matrix to represent a perspective projection.
+    * Perspective projection is commonly used in 3D graphics to simulate the effect
+    * of objects appearing smaller as they move further away from the camera.
+    *
+    * The perspective matrix is defined by the field of view (fovy), aspect ratio,
+    * and the near and far clipping planes. The near and far clipping planes define
+    * the range of depth that will be rendered, with anything outside this range
+    * being clipped.
+    *
+    * @param {Number} fovy - The field of view in the y direction, in radians.
+    * @param {Number} aspect - The aspect ratio of the viewport (width / height).
+    * @param {Number} near - The distance to the near clipping plane. Must be greater than 0.
+    * @param {Number} far - The distance to the far clipping plane. Must be greater than the near value.
+    * @returns {Matrix} The current instance of the Matrix class, allowing for method chaining.
+    *
+    * @example
+    * // META:norender
+    * // Setting a perspective projection matrix
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * matrix.perspective(Math.PI / 4, 1.5, 0.1, 100); // Set perspective projection
+    * console.log(matrix.matrix);
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Set a perspective projection with a 45-degree field of view,
+    *   // an aspect ratio of 1.5, and near/far clipping planes at 0.1 and 100.
+    *   matrix.perspective(Math.PI / 4, 1.5, 0.1, 100);
+    *   console.log("Perspective Matrix:", matrix.matrix);
+    * }
+    */
+    perspective(fovy, aspect, near, far) {
+      const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      this.matrix[0] = f / aspect;
+      this.matrix[1] = 0;
+      this.matrix[2] = 0;
+      this.matrix[3] = 0;
+      this.matrix[4] = 0;
+      this.matrix[5] = f;
+      this.matrix[6] = 0;
+      this.matrix[7] = 0;
+      this.matrix[8] = 0;
+      this.matrix[9] = 0;
+      this.matrix[10] = (far + near) * nf;
+      this.matrix[11] = -1;
+      this.matrix[12] = 0;
+      this.matrix[13] = 0;
+      this.matrix[14] = 2 * far * near * nf;
+      this.matrix[15] = 0;
+      return this;
+    }
+    /**
+    * Sets this matrix to an orthographic projection matrix.
+    *
+    * An orthographic projection matrix is used to create a 2D rendering
+    * of a 3D scene by projecting points onto a plane without perspective
+    * distortion. This method modifies the current matrix to represent
+    * the orthographic projection defined by the given parameters.
+    *
+    * @param {number} left - The coordinate for the left vertical clipping plane.
+    * @param {number} right - The coordinate for the right vertical clipping plane.
+    * @param {number} bottom - The coordinate for the bottom horizontal clipping plane.
+    * @param {number} top - The coordinate for the top horizontal clipping plane.
+    * @param {number} near - The distance to the near depth clipping plane. Must be positive.
+    * @param {number} far - The distance to the far depth clipping plane. Must be positive.
+    * @chainable
+    * @returns {Matrix} The current matrix instance, updated with the orthographic projection.
+    *
+    * @example
+    * // META:norender
+    * // Example using p5.js to demonstrate orthographic projection
+    * function setup() {
+    *  let orthoMatrix = new p5.Matrix(4);
+    *  console.log(orthoMatrix.matrix.toString()) // Output: 1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1
+    *  orthoMatrix.ortho(-200, 200, -200, 200, 0.1, 1000);
+    *  console.log(orthoMatrix.matrix.toString()) // Output: [24 0.004999999888241291,0,0,0,0,0.004999999888241291,0,0,0,0,-0.0020002000965178013,0,0,0,-1.0002000331878662,1]
+    *  applyMatrix(
+    *     orthoMatrix.mat4[0], orthoMatrix.mat4[1], orthoMatrix.mat4[2], orthoMatrix.mat4[3],
+    *     orthoMatrix.mat4[4], orthoMatrix.mat4[5], orthoMatrix.mat4[6], orthoMatrix.mat4[7],
+    *     orthoMatrix.mat4[8], orthoMatrix.mat4[9], orthoMatrix.mat4[10], orthoMatrix.mat4[11],
+    *     orthoMatrix.mat4[12], orthoMatrix.mat4[13], orthoMatrix.mat4[14], orthoMatrix.mat4[15]
+    *  );
+    *  console.log(orthoMatrix.matrix.toString()) // Output: [31 0.004999999888241291,0,0,0,0,0.004999999888241291,0,0,0,0,-0.0020002000965178013,0,0,0,-1.0002000331878662,1]
+    *   }
+    */
+    ortho(left, right, bottom, top, near, far) {
+      const lr = 1 / (left - right), bt = 1 / (bottom - top), nf = 1 / (near - far);
+      this.matrix[0] = -2 * lr;
+      this.matrix[1] = 0;
+      this.matrix[2] = 0;
+      this.matrix[3] = 0;
+      this.matrix[4] = 0;
+      this.matrix[5] = -2 * bt;
+      this.matrix[6] = 0;
+      this.matrix[7] = 0;
+      this.matrix[8] = 0;
+      this.matrix[9] = 0;
+      this.matrix[10] = 2 * nf;
+      this.matrix[11] = 0;
+      this.matrix[12] = (left + right) * lr;
+      this.matrix[13] = (top + bottom) * bt;
+      this.matrix[14] = (far + near) * nf;
+      this.matrix[15] = 1;
+      return this;
+    }
+    /**
+    * Applies a matrix to a vector with x, y, z, w components and returns the result as an array.
+    *
+    * This method multiplies the current matrix by a 4D vector (x, y, z, w) and computes the resulting vector.
+    * It is commonly used in 3D graphics for transformations such as translation, rotation, scaling, and perspective projection.
+    *
+    * The resulting vector is returned as an array of four numbers, representing the transformed x, y, z, and w components.
+    *
+    * @param {Number} x - The x component of the vector.
+    * @param {Number} y - The y component of the vector.
+    * @param {Number} z - The z component of the vector.
+    * @param {Number} w - The w component of the vector.
+    * @returns {Number[]} An array containing the transformed [x, y, z, w] components.
+    *
+    * @example
+    * // META:norender
+    * // Applying a matrix to a 4D vector
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * const result = matrix.multiplyVec4(1, 2, 3, 1); // Transform the vector [1, 2, 3, 1]
+    * console.log(result); // Output: [1, 2, 3, 1] (unchanged for identity matrix)
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Apply the matrix to a 4D vector
+    *   const result = matrix.multiplyVec4(1, 2, 3, 1);
+    *   console.log("Transformed Vector:", result); // Output: [1, 2, 3, 1]
+    *
+    *   // Modify the matrix (e.g., apply a translation)
+    *   matrix.translate([5, 5, 5]);
+    *   console.log("Modified Matrix:", matrix.matrix);
+    *
+    *   // Apply the modified matrix to the same vector
+    *   const transformedResult = matrix.multiplyVec4(1, 2, 3, 1);
+    *   console.log("Transformed Vector after Translation:", transformedResult); // Output: [6, 7, 8, 1]
+    * }
+    */
+    multiplyVec4(x, y, z, w) {
+      const result = new Array(4);
+      const m = this.matrix;
+      result[0] = m[0] * x + m[4] * y + m[8] * z + m[12] * w;
+      result[1] = m[1] * x + m[5] * y + m[9] * z + m[13] * w;
+      result[2] = m[2] * x + m[6] * y + m[10] * z + m[14] * w;
+      result[3] = m[3] * x + m[7] * y + m[11] * z + m[15] * w;
+      return result;
+    }
+    /**
+    * Applies a matrix to a vector. The fourth component is set to 1.
+    * Returns a vector consisting of the first
+    * through third components of the result.
+    *
+    * This method multiplies the current matrix by a 4D vector (x, y, z, 1),
+    * effectively transforming the vector using the matrix. The resulting
+    * vector is returned as a new `p5.Vector` instance.
+    *
+    * This is useful for applying transformations such as translation,
+    * rotation, scaling, or perspective projection to a point in 3D space.
+    *
+    * @param {p5.Vector} vector - The input vector to transform. It should
+    *                              have x, y, and z components.
+    * @return {p5.Vector} A new `p5.Vector` instance representing the transformed point.
+    *
+    * @example
+    * // META:norender
+    * // Applying a matrix to a 3D point
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * const point = new p5.Vector(1, 2, 3); // Define a 3D point
+    * const transformedPoint = matrix.multiplyPoint(point);
+    * console.log(transformedPoint.toString()); // Output: [1, 2, 3] (unchanged for identity matrix)
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Define a 3D point
+    *   const point = new p5.Vector(1, 2, 3);
+    *   console.log("Original Point:", point.toString());
+    *
+    *   // Apply the matrix to the point
+    *   const transformedPoint = matrix.multiplyPoint(point);
+    *   console.log("Transformed Point:", transformedPoint.toString());
+    *
+    *   // Modify the matrix (e.g., apply a translation)
+    *   matrix.translate([5, 5, 5]);
+    *   console.log("Modified Matrix:", matrix.matrix);
+    *
+    *   // Apply the modified matrix to the same point
+    *   const translatedPoint = matrix.multiplyPoint(point);
+    *   console.log("Translated Point:", translatedPoint.toString()); // Output: [6, 7, 8]
+    * }
+    */
+    multiplyPoint({ x, y, z }) {
+      const array = this.multiplyVec4(x, y, z, 1);
+      return new Vector(array[0], array[1], array[2]);
+    }
+    /**
+    * Applies a matrix to a vector.
+    * The fourth component is set to 1.
+    * Returns the result of dividing the 1st to 3rd components
+    * of the result by the 4th component as a vector.
+    *
+    * This method multiplies the current matrix by a 4D vector (x, y, z, 1),
+    * effectively transforming the vector using the matrix. The resulting
+    * vector is normalized by dividing its x, y, and z components by the w component.
+    * This is useful for applying transformations such as perspective projection
+    * to a point in 3D space.
+    *
+    * @param {p5.Vector} vector - The input vector to transform. It should
+    *                              have x, y, and z components.
+    * @return {p5.Vector} A new `p5.Vector` instance representing the transformed and normalized point.
+    *
+    * @example
+    * // META:norender
+    * // Applying a matrix to a 3D point and normalizing it
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * const point = new p5.Vector(1, 2, 3); // Define a 3D point
+    * const transformedPoint = matrix.multiplyAndNormalizePoint(point);
+    * console.log(transformedPoint.toString()); // Output: [1, 2, 3] (unchanged for identity matrix)
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Define a 3D point
+    *   const point = new p5.Vector(1, 2, 3);
+    *   console.log("Original Point:", point.toString());
+    *
+    *   // Apply the matrix to the point and normalize it
+    *   const transformedPoint = matrix.multiplyAndNormalizePoint(point);
+    *   console.log("Transformed and Normalized Point:", transformedPoint.toString());
+    *
+    *   // Modify the matrix (e.g., apply a perspective transformation)
+    *   matrix.perspective(Math.PI / 4, 1.5, 0.1, 100);
+    *   console.log("Modified Matrix (Perspective):", matrix.matrix);
+    *
+    *   // Apply the modified matrix to the same point
+    *   const perspectivePoint = matrix.multiplyAndNormalizePoint(point);
+    *   console.log("Point after Perspective Transformation:", perspectivePoint.toString());
+    * }
+    */
+    multiplyAndNormalizePoint({ x, y, z }) {
+      const array = this.multiplyVec4(x, y, z, 1);
+      array[0] /= array[3];
+      array[1] /= array[3];
+      array[2] /= array[3];
+      return new Vector(array[0], array[1], array[2]);
+    }
+    /**
+    * Applies a matrix to a vector.
+    * The fourth component is set to 0.
+    * Returns a vector consisting of the first
+    * through third components of the result.
+    *
+    * This method multiplies the current matrix by a 4D vector (x, y, z, 0),
+    * effectively transforming the direction vector using the matrix. The resulting
+    * vector is returned as a new `p5.Vector` instance. This is particularly useful
+    * for transforming direction vectors (e.g., normals) without applying translation.
+    *
+    * @param {p5.Vector} vector - The input vector to transform. It should
+    *                              have x, y, and z components.
+    * @return {p5.Vector} A new `p5.Vector` instance representing the transformed direction.
+    *
+    * @example
+    * // META:norender
+    * // Applying a matrix to a direction vector
+    * const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    * const direction = new p5.Vector(1, 0, 0); // Define a direction vector
+    * const transformedDirection = matrix.multiplyDirection(direction);
+    * console.log(transformedDirection.toString()); // Output: [1, 0, 0] (unchanged for identity matrix)
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   const matrix = new p5.Matrix(4); // Create a 4x4 identity matrix
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Define a direction vector
+    *   const direction = new p5.Vector(1, 0, 0);
+    *   console.log("Original Direction:", direction.toString());
+    *
+    *   // Apply the matrix to the direction vector
+    *   const transformedDirection = matrix.multiplyDirection(direction);
+    *   console.log("Transformed Direction:", transformedDirection.toString());
+    *
+    *   // Modify the matrix (e.g., apply a rotation)
+    *   matrix.rotateY(Math.PI / 4); // Rotate 45 degrees around the Y-axis
+    *   console.log("Modified Matrix (Rotation):", matrix.matrix);
+    *
+    *   // Apply the modified matrix to the same direction vector
+    *   const rotatedDirection = matrix.multiplyDirection(direction);
+    *   console.log("Rotated Direction:", rotatedDirection.toString()); // Output: Rotated vector
+    * }
+    */
+    multiplyDirection({ x, y, z }) {
+      const array = this.multiplyVec4(x, y, z, 0);
+      return new Vector(array[0], array[1], array[2]);
+    }
+    /**
+    * Takes a vector and returns the vector resulting from multiplying. This function is only for 3x3 matrices.
+    * that vector by this matrix from the left.
+    *
+    * This method applies the current 3x3 matrix to a given vector, effectively
+    * transforming the vector using the matrix. The resulting vector is returned
+    * as a new vector or stored in the provided target vector.
+    *
+    * This is useful for operations such as transforming points or directions
+    * in 2D or 3D space using a 3x3 transformation matrix.
+    *
+    * @param {p5.Vector} multVector - The vector to which this matrix applies.
+    * @param {p5.Vector} [target] - The vector to receive the result. If not provided,
+    *                               a copy of the input vector will be created and returned.
+    * @return {p5.Vector} - The transformed vector after applying the matrix.
+    *
+    * @example
+    * // META:norender
+    * // Multiplying a 3x3 matrix with a vector
+    * const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    * const vector = new p5.Vector(1, 2, 3);
+    * const result = matrix.multiplyVec3(vector);
+    * console.log(result.toString()); // Output: Transformed vector
+    *
+    * @example
+    * // META:norender
+    * function setup() {
+    *   // Create a 3x3 matrix
+    *   const matrix = new p5.Matrix([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    *   console.log("Original Matrix:", matrix.matrix);
+    *
+    *   // Define a vector
+    *   const vector = new p5.Vector(1, 2, 3);
+    *   console.log("Original Vector:", vector.toString()); // Output: [1, 2, 3]
+    *
+    *   // Apply the matrix to the vector
+    *   const transformedVector = matrix.multiplyVec3(vector);
+    *   console.log("Transformed Vector:", transformedVector.toString()); // Output: [30, 36, 42]
+    *
+    *   // Modify the matrix (e.g., apply a scaling transformation)
+    *   matrix.scale(2, 2, 2);
+    *   console.log("Modified Matrix (Scaling):", matrix.matrix); // Output: [2, 4, 6, 8, 10, 12, 14, 16, 18]
+    *
+    *   // Apply the modified matrix to the same vector
+    *   const scaledVector = matrix.multiplyVec3(vector);
+    *   console.log("Scaled Vector:", scaledVector.toString()); // Output: [60, 72, 84]
+    * }
+    */
+    multiplyVec3(multVector, target) {
+      if (target === void 0) target = multVector.copy();
+      target.x = this.row(0).dot(multVector);
+      target.y = this.row(1).dot(multVector);
+      target.z = this.row(2).dot(multVector);
+      return target;
+    }
+    /**
+    * Creates identity matrix
+    * This method updates the current matrix with the result of the multiplication.
+    *
+    * @private
+    */
+    #createIdentityMatrix(dimension) {
+      if (dimension === 3) return new GLMAT_ARRAY_TYPE2([
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]);
+      if (dimension === 4) return new GLMAT_ARRAY_TYPE2([
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]);
+      const identityMatrix2 = new GLMAT_ARRAY_TYPE2(dimension * dimension).fill(0);
+      for (let i = 0; i < dimension; i++) identityMatrix2[i * dimension + i] = 1;
+      return identityMatrix2;
+    }
+    /**
+    * Multiplies the current 4x4 matrix with another 4x4 matrix.
+    * This method updates the current matrix with the result of the multiplication.
+    *
+    * @private
+    * @param {number[]} _src - A 16-element array representing the 4x4 matrix to multiply with.
+    *
+    * @returns {this} The current instance with the updated matrix.
+    *
+    * @example
+    * // META:norender
+    * // Assuming `matrix` is an instance of the Matrix class
+    * const srcMatrix = [
+    *   1, 0, 0, 0,
+    *   0, 1, 0, 0,
+    *   0, 0, 1, 0,
+    *   0, 0, 0, 1
+    * ];
+    * matrix.#mult4x4(srcMatrix);
+    */
+    #mult4x4(_src) {
+      let b0 = this.matrix[0], b1 = this.matrix[1], b2 = this.matrix[2], b3 = this.matrix[3];
+      this.matrix[0] = b0 * _src[0] + b1 * _src[4] + b2 * _src[8] + b3 * _src[12];
+      this.matrix[1] = b0 * _src[1] + b1 * _src[5] + b2 * _src[9] + b3 * _src[13];
+      this.matrix[2] = b0 * _src[2] + b1 * _src[6] + b2 * _src[10] + b3 * _src[14];
+      this.matrix[3] = b0 * _src[3] + b1 * _src[7] + b2 * _src[11] + b3 * _src[15];
+      b0 = this.matrix[4];
+      b1 = this.matrix[5];
+      b2 = this.matrix[6];
+      b3 = this.matrix[7];
+      this.matrix[4] = b0 * _src[0] + b1 * _src[4] + b2 * _src[8] + b3 * _src[12];
+      this.matrix[5] = b0 * _src[1] + b1 * _src[5] + b2 * _src[9] + b3 * _src[13];
+      this.matrix[6] = b0 * _src[2] + b1 * _src[6] + b2 * _src[10] + b3 * _src[14];
+      this.matrix[7] = b0 * _src[3] + b1 * _src[7] + b2 * _src[11] + b3 * _src[15];
+      b0 = this.matrix[8];
+      b1 = this.matrix[9];
+      b2 = this.matrix[10];
+      b3 = this.matrix[11];
+      this.matrix[8] = b0 * _src[0] + b1 * _src[4] + b2 * _src[8] + b3 * _src[12];
+      this.matrix[9] = b0 * _src[1] + b1 * _src[5] + b2 * _src[9] + b3 * _src[13];
+      this.matrix[10] = b0 * _src[2] + b1 * _src[6] + b2 * _src[10] + b3 * _src[14];
+      this.matrix[11] = b0 * _src[3] + b1 * _src[7] + b2 * _src[11] + b3 * _src[15];
+      b0 = this.matrix[12];
+      b1 = this.matrix[13];
+      b2 = this.matrix[14];
+      b3 = this.matrix[15];
+      this.matrix[12] = b0 * _src[0] + b1 * _src[4] + b2 * _src[8] + b3 * _src[12];
+      this.matrix[13] = b0 * _src[1] + b1 * _src[5] + b2 * _src[9] + b3 * _src[13];
+      this.matrix[14] = b0 * _src[2] + b1 * _src[6] + b2 * _src[10] + b3 * _src[14];
+      this.matrix[15] = b0 * _src[3] + b1 * _src[7] + b2 * _src[11] + b3 * _src[15];
+      return this;
+    }
+    /**
+    * @param {p5.Matrix|Float32Array|Number[]} multMatrix The matrix
+    *                                                we want to multiply by
+    * @private
+    * @chainable
+    */
+    #multNxN(multMatrix) {
+      if (multMatrix.length !== this.matrix.length) throw new Error("Matrices must be of the same dimension to multiply.");
+      const result = new GLMAT_ARRAY_TYPE2(this.matrix.length).fill(0);
+      for (let i = 0; i < this.#sqDimention; i++) for (let j = 0; j < this.#sqDimention; j++) for (let k = 0; k < this.#sqDimention; k++) result[i * this.#sqDimention + j] += this.matrix[i * this.#sqDimention + k] * multMatrix[k * this.#sqDimention + j];
+      this.matrix = result;
+      return this;
+    }
+    /**
+    * This function is only for 3x3 matrices.
+    * multiply two mat3s. It is an operation to multiply the 3x3 matrix of
+    * the argument from the right. Arguments can be a 3x3 p5.Matrix,
+    * a Float32Array of length 9, or a javascript array of length 9.
+    * In addition, it can also be done by enumerating 9 numbers.
+    *
+    * @param {p5.Matrix|Float32Array|Number[]} multMatrix The matrix
+    *                                                we want to multiply by
+    * @private
+    * @chainable
+    */
+    #mult3x3(_src) {
+      let b0 = this.mat3[0];
+      let b1 = this.mat3[1];
+      let b2 = this.mat3[2];
+      this.mat3[0] = b0 * _src[0] + b1 * _src[3] + b2 * _src[6];
+      this.mat3[1] = b0 * _src[1] + b1 * _src[4] + b2 * _src[7];
+      this.mat3[2] = b0 * _src[2] + b1 * _src[5] + b2 * _src[8];
+      b0 = this.mat3[3];
+      b1 = this.mat3[4];
+      b2 = this.mat3[5];
+      this.mat3[3] = b0 * _src[0] + b1 * _src[3] + b2 * _src[6];
+      this.mat3[4] = b0 * _src[1] + b1 * _src[4] + b2 * _src[7];
+      this.mat3[5] = b0 * _src[2] + b1 * _src[5] + b2 * _src[8];
+      b0 = this.mat3[6];
+      b1 = this.mat3[7];
+      b2 = this.mat3[8];
+      this.mat3[6] = b0 * _src[0] + b1 * _src[3] + b2 * _src[6];
+      this.mat3[7] = b0 * _src[1] + b1 * _src[4] + b2 * _src[7];
+      this.mat3[8] = b0 * _src[2] + b1 * _src[5] + b2 * _src[8];
+      return this;
+    }
+    /**
+    * Transposes a square matrix in place.
+    * This method swaps the rows and columns of the matrix, effectively flipping it over its diagonal.
+    *
+    * @private
+    * @returns {Matrix} The current instance of the Matrix, with the transposed values.
+    */
+    #transposeNxN() {
+      const n = this.#sqDimention;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) this.matrix[i * n + j] = this.matrix[j * n + i];
+      return this;
+    }
+    /**
+    * transpose according to a given matrix
+    * @param  {p5.Matrix|Float32Array|Number[]} a  the matrix to be
+    *                                               based on to transpose
+    * @private
+    * @chainable
+    */
+    #transpose4x4(a) {
+      console.log("====> 4x4");
+      let a01, a02, a03, a12, a13, a23;
+      if (a instanceof Matrix2) {
+        a01 = a.matrix[1];
+        a02 = a.matrix[2];
+        a03 = a.matrix[3];
+        a12 = a.matrix[6];
+        a13 = a.matrix[7];
+        a23 = a.matrix[11];
+        this.matrix[0] = a.matrix[0];
+        this.matrix[1] = a.matrix[4];
+        this.matrix[2] = a.matrix[8];
+        this.matrix[3] = a.matrix[12];
+        this.matrix[4] = a01;
+        this.matrix[5] = a.matrix[5];
+        this.matrix[6] = a.matrix[9];
+        this.matrix[7] = a.matrix[13];
+        this.matrix[8] = a02;
+        this.matrix[9] = a12;
+        this.matrix[10] = a.matrix[10];
+        this.matrix[11] = a.matrix[14];
+        this.matrix[12] = a03;
+        this.matrix[13] = a13;
+        this.matrix[14] = a23;
+        this.matrix[15] = a.matrix[15];
+      } else if (isMatrixArray2(a)) {
+        a01 = a[1];
+        a02 = a[2];
+        a03 = a[3];
+        a12 = a[6];
+        a13 = a[7];
+        a23 = a[11];
+        this.matrix[0] = a[0];
+        this.matrix[1] = a[4];
+        this.matrix[2] = a[8];
+        this.matrix[3] = a[12];
+        this.matrix[4] = a01;
+        this.matrix[5] = a[5];
+        this.matrix[6] = a[9];
+        this.matrix[7] = a[13];
+        this.matrix[8] = a02;
+        this.matrix[9] = a12;
+        this.matrix[10] = a[10];
+        this.matrix[11] = a[14];
+        this.matrix[12] = a03;
+        this.matrix[13] = a13;
+        this.matrix[14] = a23;
+        this.matrix[15] = a[15];
+      }
+      return this;
+    }
+    /**
+    * This function is only for 3x3 matrices.
+    * transposes a 3×3 p5.Matrix by a mat3
+    * If there is an array of arguments, the matrix obtained by transposing
+    * the 3x3 matrix generated based on that array is set.
+    * If no arguments, it transposes itself and returns it.
+    *
+    * @param  {Number[]} mat3 1-dimensional array
+    * @private
+    * @chainable
+    */
+    #transpose3x3(mat3) {
+      if (mat3 instanceof Matrix2) mat3 = mat3.mat3;
+      else if (mat3 === void 0) mat3 = this.mat3;
+      const a01 = mat3[1];
+      const a02 = mat3[2];
+      const a12 = mat3[5];
+      this.mat3[0] = mat3[0];
+      this.mat3[1] = mat3[3];
+      this.mat3[2] = mat3[6];
+      this.mat3[3] = a01;
+      this.mat3[4] = mat3[4];
+      this.mat3[5] = mat3[7];
+      this.mat3[6] = a02;
+      this.mat3[7] = a12;
+      this.mat3[8] = mat3[8];
+      return this;
+    }
+    /**
+    * Only 4x4 becasuse determinant is only 4x4 currently
+    * invert  matrix according to a give matrix
+    * @param  {p5.Matrix|Float32Array|Number[]} a   the matrix to be
+    *                                                based on to invert
+    * @private
+    * @chainable
+    */
+    #invert4x4(a) {
+      let a00, a01, a02, a03, a10, a11, a12, a13;
+      let a20, a21, a22, a23, a30, a31, a32, a33;
+      if (a instanceof Matrix2) {
+        a00 = a.matrix[0];
+        a01 = a.matrix[1];
+        a02 = a.matrix[2];
+        a03 = a.matrix[3];
+        a10 = a.matrix[4];
+        a11 = a.matrix[5];
+        a12 = a.matrix[6];
+        a13 = a.matrix[7];
+        a20 = a.matrix[8];
+        a21 = a.matrix[9];
+        a22 = a.matrix[10];
+        a23 = a.matrix[11];
+        a30 = a.matrix[12];
+        a31 = a.matrix[13];
+        a32 = a.matrix[14];
+        a33 = a.matrix[15];
+      } else if (isMatrixArray2(a)) {
+        a00 = a[0];
+        a01 = a[1];
+        a02 = a[2];
+        a03 = a[3];
+        a10 = a[4];
+        a11 = a[5];
+        a12 = a[6];
+        a13 = a[7];
+        a20 = a[8];
+        a21 = a[9];
+        a22 = a[10];
+        a23 = a[11];
+        a30 = a[12];
+        a31 = a[13];
+        a32 = a[14];
+        a33 = a[15];
+      }
+      const b00 = a00 * a11 - a01 * a10;
+      const b01 = a00 * a12 - a02 * a10;
+      const b02 = a00 * a13 - a03 * a10;
+      const b03 = a01 * a12 - a02 * a11;
+      const b04 = a01 * a13 - a03 * a11;
+      const b05 = a02 * a13 - a03 * a12;
+      const b06 = a20 * a31 - a21 * a30;
+      const b07 = a20 * a32 - a22 * a30;
+      const b08 = a20 * a33 - a23 * a30;
+      const b09 = a21 * a32 - a22 * a31;
+      const b10 = a21 * a33 - a23 * a31;
+      const b11 = a22 * a33 - a23 * a32;
+      let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+      if (!det) return null;
+      det = 1 / det;
+      this.matrix[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+      this.matrix[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+      this.matrix[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+      this.matrix[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+      this.matrix[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+      this.matrix[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+      this.matrix[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+      this.matrix[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+      this.matrix[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+      this.matrix[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+      this.matrix[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+      this.matrix[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+      this.matrix[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+      this.matrix[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+      this.matrix[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+      this.matrix[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+      return this;
+    }
+    /**
+    * Inverts a 3×3 matrix
+    * @chainable
+    * @private
+    */
+    #invert3x3() {
+      const a00 = this.mat3[0];
+      const a01 = this.mat3[1];
+      const a02 = this.mat3[2];
+      const a10 = this.mat3[3];
+      const a11 = this.mat3[4];
+      const a12 = this.mat3[5];
+      const a20 = this.mat3[6];
+      const a21 = this.mat3[7];
+      const a22 = this.mat3[8];
+      const b01 = a22 * a11 - a12 * a21;
+      const b11 = -a22 * a10 + a12 * a20;
+      const b21 = a21 * a10 - a11 * a20;
+      let det = a00 * b01 + a01 * b11 + a02 * b21;
+      if (!det) return null;
+      det = 1 / det;
+      this.mat3[0] = b01 * det;
+      this.mat3[1] = (-a22 * a01 + a02 * a21) * det;
+      this.mat3[2] = (a12 * a01 - a02 * a11) * det;
+      this.mat3[3] = b11 * det;
+      this.mat3[4] = (a22 * a00 - a02 * a20) * det;
+      this.mat3[5] = (-a12 * a00 + a02 * a10) * det;
+      this.mat3[6] = b21 * det;
+      this.mat3[7] = (-a21 * a00 + a01 * a20) * det;
+      this.mat3[8] = (a11 * a00 - a01 * a10) * det;
+      return this;
+    }
+    /**
+    * inspired by Toji's mat4 determinant
+    * @return {Number} Determinant of our 4×4 matrix
+    * @private
+    */
+    #determinant4x4() {
+      if (this.#sqDimention !== 4) throw new Error("Determinant is only implemented for 4x4 matrices. We are working on it.");
+      const d00 = this.matrix[0] * this.matrix[5] - this.matrix[1] * this.matrix[4], d01 = this.matrix[0] * this.matrix[6] - this.matrix[2] * this.matrix[4], d02 = this.matrix[0] * this.matrix[7] - this.matrix[3] * this.matrix[4], d03 = this.matrix[1] * this.matrix[6] - this.matrix[2] * this.matrix[5], d04 = this.matrix[1] * this.matrix[7] - this.matrix[3] * this.matrix[5], d05 = this.matrix[2] * this.matrix[7] - this.matrix[3] * this.matrix[6], d06 = this.matrix[8] * this.matrix[13] - this.matrix[9] * this.matrix[12], d07 = this.matrix[8] * this.matrix[14] - this.matrix[10] * this.matrix[12], d08 = this.matrix[8] * this.matrix[15] - this.matrix[11] * this.matrix[12], d09 = this.matrix[9] * this.matrix[14] - this.matrix[10] * this.matrix[13], d10 = this.matrix[9] * this.matrix[15] - this.matrix[11] * this.matrix[13];
+      return d00 * (this.matrix[10] * this.matrix[15] - this.matrix[11] * this.matrix[14]) - d01 * d10 + d02 * d09 + d03 * d08 - d04 * d07 + d05 * d06;
+    }
+  };
+
+  // node_modules/p5/dist/math/p5.Matrix.js
+  function matrix(p52, fn) {
+    Matrix.prototype._friendlyError = p52._friendlyError;
+    p52.Matrix = Matrix;
+  }
+  if (typeof p5 !== "undefined") matrix(p5, p5.prototype);
 
   // ../../node_modules/.deno/earcut@3.0.2/node_modules/earcut/src/earcut.js
   function earcut(data, holeIndices, dim = 2) {
@@ -2726,12 +8474,12 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     constructor(device2, opts, host) {
       this.host = host;
       this.device = device2;
-      this.width = Math.max(1, Math.floor(opts.width));
-      this.height = Math.max(1, Math.floor(opts.height));
+      this._width = Math.max(1, Math.floor(opts.width));
+      this._height = Math.max(1, Math.floor(opts.height));
       this.format = opts.format ?? "rgba8unorm";
       this.optimizedMode = opts.optimizedMode ?? false;
-      this._textEngine = host.createTextEngine();
-      this.outputTexture = this.device.createTexture({
+      this._deferText = opts.lazyLayer ?? false;
+      this._outputTexture = this.device.createTexture({
         size: { width: this.width, height: this.height },
         format: this.format,
         usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING
@@ -2792,17 +8540,11 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         layout: this._canvasBindGroupLayout,
         entries: [{ binding: 0, resource: { buffer: this._uniformBuffer } }]
       });
-      if (this._textEngine) {
-        this._textAtlas = new GlyphAtlas(this.device, this.device.queue, {
-          initialSize: 512,
-          maxSize: 4096,
-          maxEntries: 65536
-        });
-      }
+      if (!this._deferText) this._initText();
       this._textMetricsDebug = host.env?.("P5_TEXT_METRICS_DEBUG") === "1";
       this._textMetricsDebugVerbose = host.env?.("P5_TEXT_METRICS_DEBUG_VERBOSE") === "1";
       this._textAtlasGrowthDebug = host.env?.("P5_TEXT_ATLAS_GROW_DEBUG") === "1";
-      this.pixels = new Uint8ClampedArray(this.width * this.height * 4);
+      this.pixels = new Uint8ClampedArray(opts.lazyLayer ? 0 : this.width * this.height * 4);
       this._geomStagingBuffer = new Float32Array(4096);
     }
     CORNER = P5_CONST.CORNER;
@@ -2860,10 +8602,19 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     QUARTER_PI = Math.PI * 0.25;
     TAU = Math.PI * 2;
     device;
-    width;
-    height;
+    _width;
+    get width() {
+      return this._width;
+    }
+    _height;
+    get height() {
+      return this._height;
+    }
     format;
-    outputTexture;
+    _outputTexture;
+    get outputTexture() {
+      return this._outputTexture;
+    }
     optimizedMode;
     pixels;
     _state;
@@ -2900,6 +8651,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     _stencilTexture = null;
     _stencilTextureSampleCount = 0;
     _stencilUnavailable = false;
+    _deferText = false;
     _textEngine = null;
     _textAtlas = null;
     _textBindGroup = null;
@@ -2922,6 +8674,19 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     _clearRequested = false;
     _clearColor = [0, 0, 0, 0];
     _hasRenderedFrame = false;
+    /** Replace a single-sampled offscreen target after its previous draws have submitted. */
+    _replaceTarget(texture) {
+      if (this._sampleCount !== 1) throw new Error("Expected single-sample target");
+      this._stencilTexture?.destroy();
+      this._stencilTexture = null;
+      this._outputTexture.destroy();
+      this._outputTexture = texture;
+      this._width = texture.width;
+      this._height = texture.height;
+      this.device.queue.writeBuffer(this._uniformBuffer, 0, new Float32Array([this.width, this.height]));
+      this.pixels = new Uint8ClampedArray(0);
+      this._hasRenderedFrame = true;
+    }
     beginFrame() {
       this._geomStagingCursor = 0;
       this._geomVertexCount = 0;
@@ -3066,6 +8831,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
       return this.outputTexture;
     }
     dispose() {
+      this._deferText = false;
       this._batches.length = 0;
       try {
         this._geomVertexBuffer?.destroy();
@@ -3706,30 +9472,43 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         this._emitStrokePathLocal([a, b, c, d], true, this._effectiveStrokeColor());
       }
     }
+    // Reuse unit rings across different radii. Bound the cache for large animated ellipses.
+    _rings = /* @__PURE__ */ new Map();
     ellipse(x, y, w, h) {
       const e = this._resolveEllipse(x, y, w, h);
       if (e.rx <= EPS || e.ry <= EPS) return;
-      const points = this._buildEllipsePoints(e.cx, e.cy, e.rx, e.ry, 0, Math.PI * 2);
       if (this._state.fillEnabled) {
-        const fillColor = this._effectiveFillColor();
-        const blend = this._currentBlendMode();
-        this._ensureBatch(blend, false);
-        const m = this._state.matrix;
-        const ccx = m[0] * e.cx + m[2] * e.cy + m[4];
-        const ccy = m[1] * e.cx + m[3] * e.cy + m[5];
-        const p0 = points[0];
-        let prevX = m[0] * p0[0] + m[2] * p0[1] + m[4];
-        let prevY = m[1] * p0[0] + m[3] * p0[1] + m[5];
-        for (let i = 0; i < points.length; i++) {
-          const np = points[(i + 1) % points.length];
-          const nextX = m[0] * np[0] + m[2] * np[1] + m[4];
-          const nextY = m[1] * np[0] + m[3] * np[1] + m[5];
-          this._pushTriangleVertices(ccx, ccy, prevX, prevY, nextX, nextY, fillColor);
-          prevX = nextX;
-          prevY = nextY;
+        const segments = this._ellipseSegments(e.rx, e.ry, Math.PI * 2);
+        if (!Number.isFinite(segments)) return;
+        let ring = this._rings.get(segments);
+        if (!ring) {
+          ring = new Float64Array(segments * 2);
+          const step = Math.PI * 2 / segments;
+          for (let i = 0; i < segments; ++i) {
+            ring[2 * i] = Math.cos(step * i);
+            ring[2 * i + 1] = Math.sin(step * i);
+          }
+          if (segments <= 128) this._rings.set(segments, ring);
         }
+        const color = this._effectiveFillColor();
+        this._ensureBatch(this._currentBlendMode(), false);
+        const m = this._state.matrix;
+        const cx = m[0] * e.cx + m[2] * e.cy + m[4];
+        const cy = m[1] * e.cx + m[3] * e.cy + m[5];
+        const ax = m[0] * e.rx, ay = m[1] * e.rx;
+        const bx = m[2] * e.ry, by = m[3] * e.ry;
+        let px = cx + ax, py = cy + ay;
+        for (let i = 2; i < ring.length; i += 2) {
+          const nx = cx + ax * ring[i] + bx * ring[i + 1];
+          const ny = cy + ay * ring[i] + by * ring[i + 1];
+          this._pushTriangleVertices(cx, cy, px, py, nx, ny, color);
+          px = nx;
+          py = ny;
+        }
+        this._pushTriangleVertices(cx, cy, px, py, cx + ax, cy + ay, color);
       }
       if (this._state.strokeEnabled && this._state.strokeWeight > 0) {
+        const points = this._buildEllipsePoints(e.cx, e.cy, e.rx, e.ry, 0, Math.PI * 2);
         this._emitStrokePathLocal(points, true, this._effectiveStrokeColor());
       }
     }
@@ -4107,7 +9886,19 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         this._pushTextVertex(pos[0], pos[1], u, v, this._state.tint);
       }
     }
+    _initText() {
+      this._textEngine = this.host.createTextEngine();
+      if (this._textEngine) {
+        this._textAtlas = new GlyphAtlas(this.device, this.device.queue, {
+          initialSize: 512,
+          maxSize: 4096,
+          maxEntries: 65536
+        });
+      }
+      this._deferText = false;
+    }
     _requireTextSubsystem() {
+      if (this._deferText) this._initText();
       if (!this._textEngine || !this._textAtlas) return null;
       return { engine: this._textEngine, atlas: this._textAtlas };
     }
@@ -4709,11 +10500,14 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
           };
       }
     }
-    _buildEllipsePoints(cx, cy, rx, ry, start, stop) {
-      const arcLength = Math.max(EPS, Math.abs(stop - start));
+    _ellipseSegments(rx, ry, span) {
+      const arcLength = Math.max(EPS, Math.abs(span));
       const circumference = Math.PI * 2 * Math.sqrt((rx * rx + ry * ry) * 0.5);
       const scaledLength = circumference * (arcLength / (Math.PI * 2));
-      const segments = this.optimizedMode ? Math.max(8, Math.ceil(scaledLength / 8)) : Math.max(12, Math.ceil(scaledLength / 4));
+      return this.optimizedMode ? Math.max(8, Math.ceil(scaledLength / 8)) : Math.max(12, Math.ceil(scaledLength / 4));
+    }
+    _buildEllipsePoints(cx, cy, rx, ry, start, stop) {
+      const segments = this._ellipseSegments(rx, ry, stop - start);
       const points = [];
       const step = (stop - start) / segments;
       for (let i = 0; i <= segments; i++) {
@@ -5749,6 +11543,2371 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
       });
     }
   };
+
+  // src/td-p5-math.ts
+  var MathRenderer = class extends EmbeddedP5GPU {
+    static disableFriendlyErrors = true;
+    static _friendlyError(message2) {
+      console.warn(message2);
+    }
+    static Vector;
+    static registerAddon(addon) {
+      addon(this, this.prototype, {});
+    }
+    static registerDecorator(path, decorate) {
+      const [, name] = path.split(".prototype.");
+      const prototype = path.startsWith("p5.Vector.") ? this.Vector.prototype : this.prototype;
+      if (!prototype[name]) throw new Error("Unknown p5 decorator " + path);
+      prototype[name] = decorate(prototype[name]);
+    }
+    frameCount = 0;
+    targetRate = 60;
+    frameRate(rate) {
+      if (rate !== void 0) throw new Error("Set the frame rate in TouchDesigner");
+      return this.deltaTime > 0 ? 1e3 / this.deltaTime : this.targetRate;
+    }
+    getFrameRate() {
+      return this.frameRate();
+    }
+    getTargetFrameRate() {
+      return this.targetRate;
+    }
+    displayDensity() {
+      return 1;
+    }
+    print(...args) {
+      console.log(...args);
+    }
+    join(values, separator) {
+      return values.join(separator);
+    }
+    split(text, separator) {
+      return text.split(separator);
+    }
+    trim(text) {
+      return Array.isArray(text) ? text.map((s) => s.trim()) : text.trim();
+    }
+    match(text, pattern) {
+      return text.match(pattern);
+    }
+    matchAll(text, pattern) {
+      const re = typeof pattern === "string" ? new RegExp(pattern, "g") : new RegExp(pattern.source, pattern.flags.replace("g", "") + "g");
+      return Array.from(text.matchAll(re));
+    }
+    append(list, value) {
+      list.push(value);
+      return list;
+    }
+    concat(a, b) {
+      return a.concat(b);
+    }
+    reverse(list) {
+      return list.reverse();
+    }
+    shorten(list) {
+      list.pop();
+      return list;
+    }
+    subset(list, start, count) {
+      return list.slice(start, count === void 0 ? void 0 : start + count);
+    }
+    splice(list, value, index) {
+      list.splice(index, 0, ...Array.isArray(value) ? value : [value]);
+      return list;
+    }
+    sort(list, count = list.length) {
+      const part = list.slice(0, count);
+      if (typeof part[0] === "string") part.sort();
+      else part.sort((a, b) => Number(a) - Number(b));
+      return part.concat(list.slice(count));
+    }
+    arrayCopy(src, ...args) {
+      const [i, dest, j, count] = args.length === 4 ? args : [0, args[0], 0, args[1] ?? src.length];
+      dest.splice(j, count, ...src.slice(i, i + count));
+    }
+    deltaTime = 0;
+    start = performance.now();
+    millis() {
+      return performance.now() - this.start;
+    }
+    get windowWidth() {
+      return this.width;
+    }
+    get windowHeight() {
+      return this.height;
+    }
+    pixelDensity(value = 1) {
+      if (value !== 1) throw new RangeError("TOPs use one pixel per output texel");
+      return 1;
+    }
+    bezierPoint(a, b, c, d, t) {
+      const u = 1 - t;
+      return a * u ** 3 + 3 * b * u * u * t + 3 * c * u * t * t + d * t ** 3;
+    }
+    bezierTangent(a, b, c, d, t) {
+      const u = 1 - t;
+      return 3 * ((b - a) * u * u + 2 * (c - b) * u * t + (d - c) * t * t);
+    }
+    splinePoint(a, b, c, d, t) {
+      const s = (1 - this._state.curveTightness) / 6;
+      return this.bezierPoint(b, b + (c - a) * s, c - (d - b) * s, c, t);
+    }
+    splineTangent(a, b, c, d, t) {
+      const s = (1 - this._state.curveTightness) / 6;
+      return this.bezierTangent(b, b + (c - a) * s, c - (d - b) * s, c, t);
+    }
+    curvePoint = this.splinePoint;
+    curveTangent = this.splineTangent;
+  };
+  var millis = MathRenderer.prototype.millis;
+  math_default(MathRenderer);
+  matrix(MathRenderer);
+  utilities_default(MathRenderer);
+  MathRenderer.prototype.millis = millis;
+
+  // src/td-canvas-color.ts
+  var numeric = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(%|deg|rad|grad|turn)?$/;
+  var clamp2 = (x) => Math.min(1, Math.max(0, x));
+  var byte = (x) => Math.round(clamp2(x) * 255);
+  var argb = ([r, g6, b], a) => (byte(a) << 24 | byte(r) << 16 | byte(g6) << 8 | byte(b)) >>> 0;
+  function components(body, legacy) {
+    const parts = body.split("/");
+    if (parts.length > 2) return;
+    if (body.includes(",")) {
+      if (!legacy || parts.length > 1) return;
+      const values = body.split(",").map((value) => value.trim());
+      if (values.length !== 3 && values.length !== 4) return;
+      return { color: values.slice(0, 3), alpha: values[3] ?? "1" };
+    }
+    const color = parts[0].trim().split(/\s+/);
+    if (color.length !== 3) return;
+    return { color, alpha: parts[1]?.trim() ?? "1" };
+  }
+  function hueChannels(hue) {
+    const at = (offset) => {
+      const phase = (offset + hue * 12) % 12;
+      return 1 - clamp2((Math.min(phase - 3, 9 - phase) + 1) / 2);
+    };
+    return [at(0), at(8), at(4)];
+  }
+  function parseCanvasColor(value, named) {
+    if (typeof value !== "string") return;
+    let text = value.trim().toLowerCase();
+    if (text === "transparent") return 0;
+    if (/^#[0-9a-f]{3,4}$/.test(text)) text = "#" + text.slice(1).split("").map((x) => x + x).join("");
+    if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(text)) {
+      const rgb = parseInt(text.slice(1, 7), 16);
+      const alpha2 = text.length === 9 ? parseInt(text.slice(7), 16) : 255;
+      return (alpha2 << 24 | rgb) >>> 0;
+    }
+    const fn = text.match(/^(rgb|rgba|hsl|hsla|hwb|color)\(([^()]+)\)$/);
+    if (!fn) return /^[a-z]+$/.test(text) ? named(text) : void 0;
+    let [, kind, body] = fn;
+    let space = "srgb";
+    if (kind === "color") {
+      const qualified = body.trim().match(/^(srgb|srgb-linear)\s+(.+)$/);
+      if (!qualified) return;
+      [, space, body] = qualified;
+    }
+    const parts = components(body, /^(rgb|hsl)/.test(kind));
+    if (!parts) return;
+    const opacity = parts.alpha.match(numeric);
+    if (!opacity || opacity[2] && opacity[2] !== "%") return;
+    const alpha = Number(opacity[1]) / (opacity[2] ? 100 : 1);
+    const parsed = parts.color.map((value2) => value2.match(numeric));
+    if (!parsed[0] || !parsed[1] || !parsed[2]) return;
+    const values = parsed.map((value2) => Number(value2[1]));
+    const units = parsed.map((value2) => value2[2]);
+    if (!values.every(Number.isFinite) || !Number.isFinite(alpha)) return;
+    if (kind === "rgb" || kind === "rgba" || kind === "color") {
+      if (units.some((unit2) => unit2 && unit2 !== "%")) return;
+      let rgb = values.map((value2, index) => value2 / (units[index] ? 100 : kind === "color" ? 1 : 255));
+      if (space === "srgb-linear") rgb = rgb.map((value2) => value2 <= 31308e-7 ? 12.92 * value2 : 1.055 * Math.pow(value2, 1 / 2.4) - 0.055);
+      return argb(rgb, alpha);
+    }
+    if (units[0] === "%" || units[1] !== "%" || units[2] !== "%") return;
+    const angle = values[0] / (units[0] === "turn" ? 1 : units[0] === "rad" ? Math.PI * 2 : units[0] === "grad" ? 400 : 360);
+    const hue = (angle % 1 + 1) % 1;
+    const base = hueChannels(hue);
+    const s = clamp2(values[1] / 100), l = clamp2(values[2] / 100);
+    if (kind === "hwb") {
+      if (s + l >= 1) return argb([s / (s + l), s / (s + l), s / (s + l)], alpha);
+      return argb(base.map((channel) => channel * (1 - s - l) + s), alpha);
+    }
+    const chroma = (1 - Math.abs(2 * l - 1)) * s;
+    return argb(base.map((channel) => (channel - 0.5) * chroma + l), alpha);
+  }
+  function serializeCanvasColor(packed) {
+    const rgb = (packed & 16777215).toString(16).padStart(6, "0");
+    if (packed >>> 24 === 255) return "#" + rgb;
+    const channels2 = [packed >>> 16 & 255, packed >>> 8 & 255, packed & 255];
+    const alpha = Number(((packed >>> 24) / 255).toFixed(3));
+    return `rgba(${channels2.join(", ")}, ${alpha})`;
+  }
+
+  // src/td-p5-color.ts
+  var unit = (v) => Math.min(1, Math.max(0, v));
+  function css([r, g6, b, a]) {
+    return "rgba(" + r * 255 + "," + g6 * 255 + "," + b * 255 + "," + a + ")";
+  }
+  function asColor(values, rgb, alpha) {
+    return Object.defineProperties(values, {
+      levels: { get: () => Array.from(values, (n) => Math.round(n * 255)) },
+      setRed: {
+        configurable: true,
+        value: (n) => {
+          values[0] = unit(n / rgb[0]);
+        }
+      },
+      setGreen: {
+        configurable: true,
+        value: (n) => {
+          values[1] = unit(n / rgb[1]);
+        }
+      },
+      setBlue: {
+        configurable: true,
+        value: (n) => {
+          values[2] = unit(n / rgb[2]);
+        }
+      },
+      setAlpha: {
+        configurable: true,
+        value: (n) => {
+          values[3] = unit(n / alpha);
+        }
+      },
+      toString: { configurable: true, value: () => css(values) }
+    });
+  }
+  function polar([r, g6, b, a], hsl) {
+    const hi = Math.max(r, g6, b), lo = Math.min(r, g6, b), delta = hi - lo, l = (hi + lo) / 2;
+    const h = delta === 0 ? 0 : hi === r ? (g6 - b) / delta : hi === g6 ? 2 + (b - r) / delta : 4 + (r - g6) / delta;
+    return [(h + 6) % 6 / 6, delta === 0 ? 0 : delta / (hsl ? 1 - Math.abs(2 * l - 1) : hi), hsl ? l : hi, a];
+  }
+  var ColorRenderer = class extends MathRenderer {
+    namedColor;
+    ranges = {
+      [this.RGB]: [255, 255, 255, 255],
+      [this.HSB]: [360, 100, 100, 1],
+      [this.HSL]: [360, 100, 100, 1]
+    };
+    modes = [];
+    push() {
+      super.push();
+      this.modes.push({ ranges: { ...this.ranges }, angle: this._angleMode });
+    }
+    pop() {
+      super.pop();
+      const previous = this.modes.pop();
+      if (previous) {
+        this.ranges = previous.ranges;
+        this._angleMode = previous.angle;
+      }
+    }
+    colorMode(mode, x, y, z, a) {
+      const old = this.ranges[mode];
+      if (!old) throw new RangeError("Expected RGB, HSB or HSL");
+      const next = x === void 0 ? old : [x, y ?? x, z ?? x, a ?? (y === void 0 ? x : old[3])];
+      if (!next.every((v) => Number.isFinite(v) && v > 0))
+        throw new RangeError("Color maxima must be positive");
+      this.ranges[mode] = next;
+      super.colorMode(mode, ...next);
+    }
+    _parseColor(v, y, z, a) {
+      if (typeof v === "string") {
+        const c = parseCanvasColor(v, (s) => this.namedColor?.(s));
+        if (c !== void 0)
+          return [(c >>> 16 & 255) / 255, (c >>> 8 & 255) / 255, (c & 255) / 255, (c >>> 24) / 255];
+      }
+      if (Array.isArray(v) && Object.hasOwn(v, "levels")) return [v[0], v[1], v[2], v[3]];
+      if (Array.isArray(v) || ArrayBuffer.isView(v)) {
+        const arr = v;
+        return this._parseColor(arr[0], arr[1], arr[2], arr[3]);
+      }
+      if (typeof v === "number" && z === void 0) {
+        const max = this._state.colorMaxes;
+        const gray = unit(v / max[2]);
+        return [gray, gray, gray, y === void 0 ? 1 : unit(Number(y) / max[3])];
+      }
+      return super._parseColor(v, y, z, a);
+    }
+    color(...args) {
+      return asColor(this._parseColor(...args), this.ranges[this.RGB], this._state.colorMaxes[3]);
+    }
+    red(c) {
+      return this._parseColor(c)[0] * this.ranges[this.RGB][0];
+    }
+    green(c) {
+      return this._parseColor(c)[1] * this.ranges[this.RGB][1];
+    }
+    blue(c) {
+      return this._parseColor(c)[2] * this.ranges[this.RGB][2];
+    }
+    alpha(c) {
+      return this._parseColor(c)[3] * this._state.colorMaxes[3];
+    }
+    component(c, i, mode) {
+      return polar(this._parseColor(c), mode === this.HSL)[i] * this.ranges[mode][i];
+    }
+    hue(c) {
+      return this.component(c, 0, this._state.colorMode === this.HSL ? this.HSL : this.HSB);
+    }
+    saturation(c) {
+      return this.component(c, 1, this._state.colorMode === this.HSL ? this.HSL : this.HSB);
+    }
+    lightness(c) {
+      return this.component(c, 2, this.HSL);
+    }
+    brightness(c) {
+      return this.component(c, 2, this.HSB);
+    }
+    lerpColor(a, b, t) {
+      if (this._state.colorMode === this.RGB)
+        return asColor(super.lerpColor(a, b, t), this.ranges[this.RGB], this._state.colorMaxes[3]);
+      const hsl = this._state.colorMode === this.HSL;
+      const x = polar(this._parseColor(a), hsl), y = polar(this._parseColor(b), hsl);
+      if (!x[1]) x[0] = y[0];
+      if (!y[1]) y[0] = x[0];
+      if (Math.abs(y[0] - x[0]) > 0.5) y[0] += x[0] > y[0] ? 1 : -1;
+      const v = x.map((n, i) => n + (y[i] - n) * unit(t));
+      v[0] = (v[0] + 1) % 1;
+      return this.color(...v.map((n, i) => n * this._state.colorMaxes[i]));
+    }
+    paletteLerp(stops, amount) {
+      if (!stops.length) throw new RangeError("Empty palette");
+      for (let i = 0; i < stops.length; i++) {
+        const [color, t] = stops[i];
+        if (amount <= t) {
+          if (i === 0) return this.color(color);
+          const [prev, start] = stops[i - 1];
+          return this.lerpColor(prev, color, (amount - start) / (t - start));
+        }
+      }
+      return this.color(stops[stops.length - 1][0]);
+    }
+  };
+
+  // src/td-canvas-path.ts
+  var records = /* @__PURE__ */ new WeakMap();
+  var allFinite = (...values) => values.every(Number.isFinite);
+  function roundedRect(x, y, width2, height2, input = 0) {
+    if (!allFinite(x, y, width2, height2)) return;
+    const list = typeof input === "object" && Symbol.iterator in input ? Array.from(input) : [input];
+    if (!list.length || list.length > 4) throw new RangeError("Expected one to four corner radii");
+    const corners = list.map((radius) => typeof radius === "number" ? [radius, radius] : [radius.x ?? 0, radius.y ?? 0]);
+    if (corners.some(([rx, ry]) => rx < 0 || ry < 0)) throw new RangeError("Negative corner radius");
+    if (corners.some((radius) => !allFinite(...radius))) return;
+    let [a, b = a, c = a, d = b] = corners;
+    if (corners.length === 3) d = b;
+    const flipX = width2 < 0;
+    if (flipX) {
+      x += width2;
+      width2 = -width2;
+      [a, b, c, d] = [b, a, d, c];
+    }
+    const flipY = height2 < 0;
+    if (flipY) {
+      y += height2;
+      height2 = -height2;
+      [a, b, c, d] = [d, c, b, a];
+    }
+    return { values: [x, y, width2, height2, ...a, ...b, ...c, ...d], counterclockwise: flipX !== flipY };
+  }
+  function canvasMatrix(input = {}) {
+    const read = (primary, alias, fallback) => {
+      if (primary !== void 0 && alias !== void 0 && primary !== alias) {
+        throw new TypeError("Conflicting matrix aliases");
+      }
+      return primary ?? alias ?? fallback;
+    };
+    return [
+      read(input.a, input.m11, 1),
+      read(input.b, input.m12, 0),
+      read(input.c, input.m21, 0),
+      read(input.d, input.m22, 1),
+      read(input.e, input.m41, 0),
+      read(input.f, input.m42, 0)
+    ];
+  }
+  var CanvasPath2D = class _CanvasPath2D {
+    constructor(path) {
+      records.set(this, path instanceof _CanvasPath2D ? records.get(path).slice() : []);
+      if (typeof path === "string") this.record((sink) => sink.svg(path));
+    }
+    record(command) {
+      records.get(this).push(command);
+    }
+    addPath(path, transform) {
+      const matrix2 = canvasMatrix(transform);
+      if (!allFinite(...matrix2)) return;
+      const commands = records.get(path);
+      if (!commands) throw new TypeError("Expected Path2D");
+      const snapshot = commands.slice();
+      this.record((sink) => {
+        sink.save();
+        try {
+          sink.transform(...matrix2);
+          for (const command of snapshot) command(sink);
+        } finally {
+          sink.restore();
+        }
+      });
+    }
+    moveTo(x, y) {
+      this.record((sink) => sink.moveTo(x, y));
+    }
+    lineTo(x, y) {
+      this.record((sink) => sink.lineTo(x, y));
+    }
+    quadraticCurveTo(x1, y1, x, y) {
+      this.record((sink) => sink.quadraticCurveTo(x1, y1, x, y));
+    }
+    bezierCurveTo(x1, y1, x2, y2, x, y) {
+      this.record((sink) => sink.bezierCurveTo(x1, y1, x2, y2, x, y));
+    }
+    rect(x, y, width2, height2) {
+      this.record((sink) => sink.rect(x, y, width2, height2));
+    }
+    roundRect(x, y, width2, height2, radii = 0) {
+      const values = typeof radii === "object" && Symbol.iterator in radii ? Array.from(radii) : [radii];
+      const snapshot = values.map((radius) => typeof radius === "number" ? radius : { x: radius.x, y: radius.y });
+      if (!roundedRect(x, y, width2, height2, snapshot)) return;
+      this.record((sink) => sink.roundRect(x, y, width2, height2, snapshot));
+    }
+    closePath() {
+      this.record((sink) => sink.closePath());
+    }
+    arcTo(x1, y1, x2, y2, radius) {
+      if (!allFinite(x1, y1, x2, y2, radius)) return;
+      if (radius < 0) throw new RangeError("Negative arcTo radius");
+      this.record((sink) => sink.arcTo(x1, y1, x2, y2, radius));
+    }
+    ellipse(x, y, rx, ry, rotation, start, end, counterclockwise = false) {
+      if (!allFinite(x, y, rx, ry, rotation, start, end)) return;
+      if (rx < 0 || ry < 0) throw new RangeError("Negative ellipse radius");
+      this.record((sink) => sink.ellipse(x, y, rx, ry, rotation, start, end, counterclockwise));
+    }
+    arc(x, y, radius, start, end, counterclockwise = false) {
+      this.ellipse(x, y, radius, radius, 0, start, end, counterclockwise);
+    }
+  };
+  function replayCanvasPath(path, sink) {
+    for (const command of records.get(path)) command(sink);
+  }
+
+  // src/td-canvas-pixels.ts
+  var maxPixelBytes = 256 * 1024 * 1024;
+  function pixelLength(width2, height2) {
+    const length = width2 * height2 * 4;
+    if (width2 <= 0 || height2 <= 0 || !Number.isSafeInteger(length) || length > maxPixelBytes) {
+      throw new RangeError("Invalid ImageData dimensions or pixel storage size");
+    }
+    return length;
+  }
+  function pixelRect(x, y, width2, height2) {
+    if (![x, y, width2, height2].every(Number.isFinite)) throw new TypeError("Expected finite pixel coordinates");
+    x = Math.trunc(x);
+    y = Math.trunc(y);
+    width2 = Math.trunc(width2);
+    height2 = Math.trunc(height2);
+    if (width2 < 0) {
+      x += width2;
+      width2 = -width2;
+    }
+    if (height2 < 0) {
+      y += height2;
+      height2 = -height2;
+    }
+    return { x, y, width: width2, height: height2 };
+  }
+  var CanvasImageData = class {
+    data;
+    width;
+    height;
+    colorSpace = "srgb";
+    pixelFormat = "rgba-unorm8";
+    constructor(data, w, h, settings) {
+      const options = typeof h === "object" ? h : settings;
+      if (options?.colorSpace && options.colorSpace !== "srgb") {
+        throw new RangeError("Only sRGB ImageData is available");
+      }
+      if (options && "pixelFormat" in options && options.pixelFormat !== void 0 && options.pixelFormat !== "rgba-unorm8") {
+        throw new RangeError("Only rgba-unorm8 ImageData is available");
+      }
+      if (typeof data === "number") {
+        this.width = Math.trunc(data);
+        this.height = Math.trunc(w);
+        this.data = new Uint8ClampedArray(pixelLength(this.width, this.height));
+      } else {
+        if (!(data instanceof Uint8ClampedArray)) throw new TypeError("Expected Uint8ClampedArray");
+        this.width = Math.trunc(w);
+        this.height = typeof h === "number" ? Math.trunc(h) : data.length / (4 * this.width);
+        if (!Number.isInteger(this.height) || pixelLength(this.width, this.height) !== data.length) {
+          throw new RangeError("ImageData dimensions do not match the supplied pixels");
+        }
+        this.data = data;
+      }
+    }
+  };
+
+  // src/td-canvas-filter.ts
+  function parseCanvasFilter(value) {
+    if (value.trim().toLowerCase() === "none") return [];
+    const parts = [...value.matchAll(/([a-z-]+)\(\s*([^()]*)\s*\)/gi)];
+    if (!parts.length || value.replace(/([a-z-]+)\(\s*([^()]*)\s*\)/gi, "").trim()) return;
+    const filters = [];
+    const diagonal = (r, g6, b, a, offset = 0) => [r, 0, 0, 0, offset, 0, g6, 0, 0, offset, 0, 0, b, 0, offset, 0, 0, 0, a, 0];
+    for (const [, name, argument2] of parts) {
+      const match = argument2.trim().match(/^([-+]?(?:\d+\.?\d*|\.\d+))(%|px|deg|rad|turn|grad)?$/i);
+      if (!match) return;
+      const amount = Number(match[1]);
+      const unit2 = match[2]?.toLowerCase();
+      const ratio = amount / (unit2 === "%" ? 100 : 1);
+      const clamped = Math.min(1, ratio);
+      const kind = name.toLowerCase();
+      if (!Number.isFinite(Math.fround(amount))) return;
+      if (kind === "blur") {
+        if (amount < 0 || unit2 !== "px" && amount !== 0 || unit2 && unit2 !== "px") return;
+        filters.push([0, amount]);
+        continue;
+      }
+      if (kind === "hue-rotate") {
+        if (!["deg", "rad", "turn", "grad"].includes(unit2 ?? "") && (unit2 || amount !== 0)) return;
+        const angle = amount * (unit2 === "rad" ? 1 : unit2 === "turn" ? 2 * Math.PI : unit2 === "grad" ? Math.PI / 200 : Math.PI / 180);
+        const c = Math.cos(angle), s = Math.sin(angle);
+        filters.push([1, [
+          0.213 + 0.787 * c - 0.213 * s,
+          0.715 - 0.715 * c - 0.715 * s,
+          0.072 - 0.072 * c + 0.928 * s,
+          0,
+          0,
+          0.213 - 0.213 * c + 0.143 * s,
+          0.715 + 0.285 * c + 0.14 * s,
+          0.072 - 0.072 * c - 0.283 * s,
+          0,
+          0,
+          0.213 - 0.213 * c - 0.787 * s,
+          0.715 - 0.715 * c + 0.715 * s,
+          0.072 + 0.928 * c + 0.072 * s,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]]);
+        continue;
+      }
+      if (unit2 && unit2 !== "%" || ratio < 0) return;
+      let matrix2;
+      switch (kind) {
+        case "brightness":
+          matrix2 = diagonal(ratio, ratio, ratio, 1);
+          break;
+        case "contrast":
+          matrix2 = diagonal(ratio, ratio, ratio, 1, (1 - ratio) / 2);
+          break;
+        case "opacity":
+          matrix2 = diagonal(1, 1, 1, clamped);
+          break;
+        case "invert":
+          matrix2 = diagonal(1 - 2 * clamped, 1 - 2 * clamped, 1 - 2 * clamped, 1, clamped);
+          break;
+        case "grayscale":
+        case "saturate": {
+          const s = kind === "saturate" ? ratio : 1 - clamped;
+          const r = 0.213 * (1 - s), g6 = 0.715 * (1 - s), b = 0.072 * (1 - s);
+          matrix2 = [r + s, g6, b, 0, 0, r, g6 + s, b, 0, 0, r, g6, b + s, 0, 0, 0, 0, 0, 1, 0];
+          break;
+        }
+        case "sepia": {
+          const p2 = clamped, q = 1 - p2;
+          matrix2 = [
+            q + 0.393 * p2,
+            0.769 * p2,
+            0.189 * p2,
+            0,
+            0,
+            0.349 * p2,
+            q + 0.686 * p2,
+            0.168 * p2,
+            0,
+            0,
+            0.272 * p2,
+            0.534 * p2,
+            q + 0.131 * p2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ];
+          break;
+        }
+        default:
+          return;
+      }
+      filters.push([1, matrix2]);
+    }
+    return filters;
+  }
+
+  // src/td-canvas2d.ts
+  var identity = [1, 0, 0, 1, 0, 0];
+  var finite = (...values) => values.every(Number.isFinite);
+  var caps = ["butt", "round", "square"];
+  var joins = ["miter", "round", "bevel"];
+  var textAlignments = ["start", "end", "left", "right", "center"];
+  var textBaselines = ["alphabetic", "top", "hanging", "middle", "ideographic", "bottom"];
+  var directions = ["inherit", "ltr", "rtl"];
+  var smoothingQualities = ["low", "medium", "high"];
+  var fullTurn = 2 * Math.PI;
+  var positive = (value) => Number.isFinite(Math.fround(value)) && value > 0;
+  var composites = Object.freeze({
+    "source-over": 3,
+    "destination-over": 4,
+    "source-in": 5,
+    "destination-in": 6,
+    "source-out": 7,
+    "destination-out": 8,
+    "source-atop": 9,
+    "destination-atop": 10,
+    xor: 11,
+    lighter: 12,
+    copy: 1,
+    screen: 14,
+    overlay: 15,
+    darken: 16,
+    lighten: 17,
+    "color-dodge": 18,
+    "color-burn": 19,
+    "hard-light": 20,
+    "soft-light": 21,
+    difference: 22,
+    exclusion: 23,
+    multiply: 24,
+    hue: 25,
+    saturation: 26,
+    color: 27,
+    luminosity: 28
+  });
+  var gradients = /* @__PURE__ */ new WeakMap();
+  var CanvasGradient = class {
+    constructor(kind, geometry, matrix2, parse) {
+      this.parse = parse;
+      gradients.set(this, [kind, geometry, matrix2, []]);
+    }
+    addColorStop(offset, value) {
+      if (!Number.isFinite(offset) || offset < 0 || offset > 1) throw new RangeError("Invalid gradient offset");
+      const argb2 = this.parse(value);
+      if (argb2 === void 0) throw new SyntaxError("Invalid gradient color");
+      const stops = gradients.get(this)[3];
+      let index = 0;
+      while (index < stops.length && stops[index] <= offset) index += 2;
+      stops.splice(index, 0, offset, argb2);
+    }
+  };
+  var patterns = /* @__PURE__ */ new WeakMap();
+  var CanvasPattern = class {
+    constructor(texture, premultiplied, x, y) {
+      patterns.set(this, [3, texture, identity, [Number(premultiplied), Number(x), Number(y), 1]]);
+    }
+    setTransform(matrix2) {
+      const values = canvasMatrix(matrix2);
+      if (finite(...values)) patterns.get(this)[2] = values;
+    }
+  };
+  function multiply([i, j, k, l, m, n], [a, b, c, d, e, f]) {
+    return [i * a + k * b, j * a + l * b, i * c + k * d, j * c + l * d, i * e + k * f + m, j * e + l * f + n];
+  }
+  function fontSettings(font) {
+    const match = font.trim().match(/^(.*?)\b(\d*\.?\d+)(px|pt)\s+(.+)$/i);
+    if (!match) return;
+    const size = Number(match[2]) * (match[3] === "pt" ? 4 / 3 : 1);
+    if (!positive(size) || size > 16384) return;
+    const traits = match[1].trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (traits.some((value) => !["normal", "italic", "oblique", "bold", "bolder", "lighter"].includes(value) && !/^\d{3}$/.test(value))) return;
+    let family = match[4].split(",")[0].trim().replace(/^['"]|['"]$/g, "");
+    if (!family) return;
+    const generic = {
+      serif: "Times",
+      "sans-serif": "Helvetica",
+      monospace: "Menlo",
+      "system-ui": "Helvetica",
+      cursive: "Apple Chancery",
+      fantasy: "Papyrus"
+    };
+    if (Object.hasOwn(generic, family.toLowerCase())) family = generic[family.toLowerCase()];
+    return {
+      font,
+      family,
+      fontSize: size,
+      bold: traits.some((value) => value === "bold" || value === "bolder" || Number(value) >= 600),
+      italic: traits.includes("italic") || traits.includes("oblique")
+    };
+  }
+  function useEvenOdd(rule) {
+    if (rule !== "nonzero" && rule !== "evenodd") throw new TypeError("Invalid Canvas fill rule");
+    return rule === "evenodd";
+  }
+  var lossStates = /* @__PURE__ */ new WeakMap();
+  function deviceState(device2) {
+    const current = lossStates.get(device2);
+    if (current) return current;
+    const state = { lost: false };
+    lossStates.set(device2, state);
+    device2.lost.then(() => {
+      state.lost = true;
+    });
+    return state;
+  }
+  function canvas2DBinding(device2, life, Surface, defaultWidth, defaultHeight, borrowed, owner) {
+    const status = deviceState(device2);
+    return (width2 = defaultWidth, height2 = defaultHeight) => life.run(() => {
+      const limit2 = device2.limits.maxTextureDimension2D;
+      if (!Number.isInteger(width2) || !Number.isInteger(height2) || width2 < 1 || height2 < 1 || width2 > limit2 || height2 > limit2) {
+        throw new RangeError("Canvas dimensions must be positive integers within the device limit");
+      }
+      const texture = borrowed ?? device2.createTexture({
+        label: "Canvas 2D",
+        size: [width2, height2],
+        format: "rgba8unorm",
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST
+      });
+      let surface;
+      try {
+        surface = new Surface(device2, texture, !!borrowed);
+      } catch (error) {
+        if (!borrowed) texture.destroy();
+        throw error;
+      }
+      let closed = false;
+      const dispose = () => {
+        if (!closed) {
+          closed = true;
+          unregister();
+          surface.dispose();
+          if (!borrowed) texture.destroy();
+        }
+      };
+      const unregister = life.trackCleanup(dispose);
+      const parseColor = (text) => parseCanvasColor(text, (value) => Surface.namedColor(value));
+      const initialState = () => ({
+        fillStyle: "#000000",
+        argb: 4278190080,
+        strokeStyle: "#000000",
+        strokeArgb: 4278190080,
+        alpha: 1,
+        matrix: identity,
+        lineWidth: 1,
+        lineCap: 0,
+        lineJoin: 0,
+        miterLimit: 10,
+        dash: new Float32Array(0),
+        dashOffset: 0,
+        smoothing: true,
+        composite: "source-over",
+        ...fontSettings("10px sans-serif"),
+        textAlign: 0,
+        textBaseline: 0,
+        direction: 0,
+        shadowColor: "rgba(0, 0, 0, 0)",
+        shadowArgb: 0,
+        shadowBlur: 0,
+        shadowX: 0,
+        shadowY: 0,
+        filter: "none",
+        filters: [],
+        smoothingQuality: 0
+      });
+      let state = initialState();
+      const stack = [];
+      const point = (x, y) => {
+        const [a, b, c, d, e, f] = state.matrix;
+        return [a * x + c * y + e, b * x + d * y + f];
+      };
+      const setTransform = (...matrix2) => {
+        if (!matrix2.every((value) => Number.isFinite(Math.fround(value)))) return;
+        surface.setTransform(...matrix2);
+        state.matrix = matrix2;
+      };
+      const transform = (...matrix2) => setTransform(...multiply(state.matrix, matrix2));
+      const effects = () => [state.filters, [state.shadowX, state.shadowY, state.shadowBlur, 0], state.shadowArgb];
+      const sampling = () => state.smoothing ? state.smoothingQuality === 2 ? 2 : 1 : 0;
+      const paint = (style = state.fillStyle, argb2 = state.argb) => {
+        let source = argb2;
+        if (style instanceof CanvasGradient) source = gradients.get(style);
+        else if (style instanceof CanvasPattern) {
+          const [, image, matrix2, flags] = patterns.get(style);
+          source = [3, image, multiply(state.matrix, matrix2), [...flags.slice(0, 3), sampling()]];
+        }
+        return [source, state.alpha, composites[state.composite], effects()];
+      };
+      const strokePaint = () => [
+        paint(state.strokeStyle, state.strokeArgb),
+        state.lineWidth,
+        state.lineCap,
+        state.lineJoin,
+        state.miterLimit,
+        state.dash,
+        state.dashOffset
+      ];
+      const textStyle = () => {
+        const rtl = state.direction === 2;
+        const alignment = [rtl ? 1 : 0, rtl ? 0 : 1, 0, 1, 0.5][state.textAlign];
+        return [state.family, state.fontSize, state.bold, state.italic, alignment, state.textBaseline, rtl ? 1 : 0];
+      };
+      const textValue = (value) => String(value).replace(/[\t\n\f\r]/g, " ");
+      const imageSource = (source) => {
+        if (!source || typeof source !== "object") throw new TypeError("Expected a Canvas or GPU texture");
+        const texture2 = "flush" in source ? source.flush() : "texture" in source ? source.texture : source;
+        if (typeof texture2?.createView !== "function") throw new TypeError("Expected a Canvas or GPU texture");
+        const premultiplied = "flush" in source || "premultiplied" in source && source.premultiplied === true;
+        return { texture: life.unwrap(texture2), premultiplied };
+      };
+      const withPath = (path, run) => {
+        if (!path) return run();
+        surface.pushPath();
+        try {
+          replayCanvasPath(path, { ...context, svg: (value) => surface.svgPath(value) });
+          return run();
+        } finally {
+          surface.popPath();
+        }
+      };
+      const context = {
+        get canvas() {
+          return owner ?? canvas;
+        },
+        getContextAttributes() {
+          return {
+            alpha: true,
+            colorSpace: "srgb",
+            colorType: "unorm8",
+            desynchronized: false,
+            willReadFrequently: false
+          };
+        },
+        isContextLost() {
+          return status.lost;
+        },
+        get fillStyle() {
+          return state.fillStyle;
+        },
+        set fillStyle(value) {
+          if (value instanceof CanvasGradient || value instanceof CanvasPattern) {
+            state.fillStyle = value;
+            return;
+          }
+          const argb2 = parseColor(value);
+          if (argb2 === void 0) return;
+          state.fillStyle = serializeCanvasColor(argb2);
+          state.argb = argb2;
+        },
+        get strokeStyle() {
+          return state.strokeStyle;
+        },
+        set strokeStyle(value) {
+          if (value instanceof CanvasGradient || value instanceof CanvasPattern) {
+            state.strokeStyle = value;
+            return;
+          }
+          const argb2 = parseColor(value);
+          if (argb2 !== void 0) {
+            state.strokeStyle = serializeCanvasColor(argb2);
+            state.strokeArgb = argb2;
+          }
+        },
+        get lineWidth() {
+          return state.lineWidth;
+        },
+        set lineWidth(value) {
+          if (positive(value)) state.lineWidth = value;
+        },
+        get lineCap() {
+          return caps[state.lineCap];
+        },
+        set lineCap(value) {
+          const i = caps.indexOf(value);
+          if (i >= 0) state.lineCap = i;
+        },
+        get lineJoin() {
+          return joins[state.lineJoin];
+        },
+        set lineJoin(value) {
+          const i = joins.indexOf(value);
+          if (i >= 0) state.lineJoin = i;
+        },
+        get miterLimit() {
+          return state.miterLimit;
+        },
+        set miterLimit(value) {
+          if (positive(value)) state.miterLimit = value;
+        },
+        get lineDashOffset() {
+          return state.dashOffset;
+        },
+        set lineDashOffset(value) {
+          if (Number.isFinite(Math.fround(value))) state.dashOffset = value;
+        },
+        setLineDash(segments) {
+          const dash = Array.from(segments);
+          if (dash.some((value) => !Number.isFinite(Math.fround(value)) || value < 0)) return;
+          state.dash = new Float32Array(dash.length % 2 ? dash.concat(dash) : dash);
+        },
+        getLineDash() {
+          return Array.from(state.dash);
+        },
+        get imageSmoothingEnabled() {
+          return state.smoothing;
+        },
+        set imageSmoothingEnabled(value) {
+          state.smoothing = Boolean(value);
+        },
+        get imageSmoothingQuality() {
+          return smoothingQualities[state.smoothingQuality];
+        },
+        set imageSmoothingQuality(value) {
+          const i = smoothingQualities.indexOf(value);
+          if (i >= 0) state.smoothingQuality = i;
+        },
+        get font() {
+          return state.font;
+        },
+        set font(value) {
+          const style = typeof value === "string" && fontSettings(value);
+          if (style) Object.assign(state, style);
+        },
+        get textAlign() {
+          return textAlignments[state.textAlign];
+        },
+        set textAlign(value) {
+          const i = textAlignments.indexOf(value);
+          if (i >= 0) state.textAlign = i;
+        },
+        get textBaseline() {
+          return textBaselines[state.textBaseline];
+        },
+        set textBaseline(value) {
+          const i = textBaselines.indexOf(value);
+          if (i >= 0) state.textBaseline = i;
+        },
+        get direction() {
+          return directions[state.direction];
+        },
+        set direction(value) {
+          const i = directions.indexOf(value);
+          if (i >= 0) state.direction = i;
+        },
+        measureText(text) {
+          const result = surface.measureText(textValue(text), textStyle());
+          if (!result) throw new Error("Could not shape Canvas text");
+          return result;
+        },
+        fillText(text, x, y, maxWidth) {
+          if (!finite(x, y) || maxWidth !== void 0 && !positive(maxWidth)) return;
+          surface.drawText(textValue(text), textStyle(), [x, y, maxWidth ?? 0], paint(), false);
+        },
+        strokeText(text, x, y, maxWidth) {
+          if (!finite(x, y) || maxWidth !== void 0 && !positive(maxWidth)) return;
+          surface.drawText(textValue(text), textStyle(), [x, y, maxWidth ?? 0], strokePaint(), true);
+        },
+        get globalAlpha() {
+          return state.alpha;
+        },
+        set globalAlpha(value) {
+          if (Number.isFinite(value) && value >= 0 && value <= 1) state.alpha = value;
+        },
+        get globalCompositeOperation() {
+          return state.composite;
+        },
+        set globalCompositeOperation(value) {
+          if (Object.hasOwn(composites, value)) state.composite = value;
+        },
+        get shadowBlur() {
+          return state.shadowBlur;
+        },
+        set shadowBlur(value) {
+          if (value >= 0 && Number.isFinite(Math.fround(value))) state.shadowBlur = value;
+        },
+        get shadowOffsetX() {
+          return state.shadowX;
+        },
+        set shadowOffsetX(value) {
+          if (Number.isFinite(Math.fround(value))) state.shadowX = value;
+        },
+        get shadowOffsetY() {
+          return state.shadowY;
+        },
+        set shadowOffsetY(value) {
+          if (Number.isFinite(Math.fround(value))) state.shadowY = value;
+        },
+        get shadowColor() {
+          return state.shadowColor;
+        },
+        set shadowColor(value) {
+          const argb2 = parseColor(value);
+          if (argb2 !== void 0) {
+            state.shadowColor = serializeCanvasColor(argb2);
+            state.shadowArgb = argb2;
+          }
+        },
+        get filter() {
+          return state.filter;
+        },
+        set filter(value) {
+          if (typeof value !== "string") return;
+          const parsed = parseCanvasFilter(value);
+          if (parsed) {
+            state.filter = value;
+            state.filters = parsed;
+          }
+        },
+        createLinearGradient(x0, y0, x1, y1) {
+          if (!finite(x0, y0, x1, y1)) throw new TypeError("Expected finite gradient coordinates");
+          return new CanvasGradient(0, [x0, y0, x1, y1, 0, 0], state.matrix, parseColor);
+        },
+        createRadialGradient(x0, y0, r0, x1, y1, r1) {
+          if (!finite(x0, y0, r0, x1, y1, r1)) throw new TypeError("Expected finite gradient coordinates");
+          if (r0 < 0 || r1 < 0) throw new RangeError("Negative gradient radius");
+          return new CanvasGradient(1, [x0, y0, r0, x1, y1, r1], state.matrix, parseColor);
+        },
+        createConicGradient(start, x, y) {
+          if (!finite(start, x, y)) throw new TypeError("Expected finite gradient coordinates");
+          return new CanvasGradient(2, [x, y, start % fullTurn, 0, 0, 0], state.matrix, parseColor);
+        },
+        createPattern(source, repetition = "repeat") {
+          repetition = repetition || "repeat";
+          if (!["repeat", "repeat-x", "repeat-y", "no-repeat"].includes(repetition)) throw new SyntaxError("Invalid pattern repetition");
+          const { texture: texture2, premultiplied } = imageSource(source);
+          if (!(texture2.usage & GPUTextureUsage.COPY_SRC)) throw new TypeError("Pattern source requires COPY_SRC usage");
+          const size = [texture2.width, texture2.height];
+          const snapshot = device2.createTexture({
+            size,
+            format: texture2.format,
+            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+          });
+          try {
+            const encoder = device2.createCommandEncoder();
+            encoder.copyTextureToTexture({ texture: texture2 }, { texture: snapshot }, size);
+            device2.queue.submit([encoder.finish()]);
+          } catch (error) {
+            snapshot.destroy();
+            throw error;
+          }
+          life.onDispose(() => snapshot.destroy());
+          return new CanvasPattern(
+            snapshot,
+            premultiplied,
+            repetition === "repeat" || repetition === "repeat-x",
+            repetition === "repeat" || repetition === "repeat-y"
+          );
+        },
+        save() {
+          surface.save();
+          stack.push({ ...state });
+        },
+        restore() {
+          const saved = stack.pop();
+          if (saved) {
+            surface.restore();
+            state = saved;
+          }
+        },
+        reset() {
+          surface.reset();
+          stack.length = 0;
+          state = initialState();
+        },
+        getTransform() {
+          const [a, b, c, d, e, f] = state.matrix;
+          return {
+            a,
+            b,
+            c,
+            d,
+            e,
+            f,
+            m11: a,
+            m12: b,
+            m21: c,
+            m22: d,
+            m41: e,
+            m42: f,
+            is2D: true,
+            isIdentity: a === 1 && b === 0 && c === 0 && d === 1 && e === 0 && f === 0
+          };
+        },
+        setTransform(...args) {
+          if (args.length === 6) setTransform(...args);
+          else setTransform(...canvasMatrix(args[0]));
+        },
+        resetTransform() {
+          setTransform(...identity);
+        },
+        transform,
+        translate(x, y) {
+          transform(1, 0, 0, 1, x, y);
+        },
+        scale(x, y) {
+          transform(x, 0, 0, y, 0, 0);
+        },
+        rotate(radians) {
+          const c = Math.cos(radians), s = Math.sin(radians);
+          transform(c, s, -s, c, 0, 0);
+        },
+        beginPath() {
+          surface.beginPath();
+        },
+        moveTo(x, y) {
+          surface.moveTo(...point(x, y));
+        },
+        lineTo(x, y) {
+          surface.lineTo(...point(x, y));
+        },
+        quadraticCurveTo(x1, y1, x, y) {
+          surface.quadraticCurveTo(...point(x1, y1), ...point(x, y));
+        },
+        bezierCurveTo(x1, y1, x2, y2, x, y) {
+          surface.bezierCurveTo(...point(x1, y1), ...point(x2, y2), ...point(x, y));
+        },
+        closePath() {
+          surface.closePath();
+        },
+        ellipse(x, y, rx, ry, rotation, start, end, ccw = false) {
+          if (!finite(x, y, rx, ry, rotation, start, end)) return;
+          if (rx < 0 || ry < 0) throw new RangeError("Negative ellipse radius");
+          let sweep = end - start;
+          if (!ccw && sweep >= fullTurn) sweep = fullTurn;
+          else if (ccw && sweep <= -fullTurn) sweep = -fullTurn;
+          else if (ccw && sweep > 0) sweep = sweep % fullTurn === 0 ? -fullTurn : sweep % fullTurn - fullTurn;
+          else if (!ccw && sweep < 0) sweep = sweep % fullTurn === 0 ? fullTurn : sweep % fullTurn + fullTurn;
+          surface.ellipse(x, y, rx, ry, rotation % fullTurn, start % fullTurn, sweep);
+        },
+        arc(x, y, radius, start, end, ccw = false) {
+          context.ellipse(x, y, radius, radius, 0, start, end, ccw);
+        },
+        arcTo(x1, y1, x2, y2, radius) {
+          if (!finite(x1, y1, x2, y2, radius)) return;
+          if (radius < 0) throw new RangeError("Negative arcTo radius");
+          surface.arcTo(x1, y1, x2, y2, radius);
+        },
+        rect(x, y, w, h) {
+          if (!finite(x, y, w, h)) return;
+          surface.moveTo(...point(x, y));
+          surface.lineTo(...point(x + w, y));
+          surface.lineTo(...point(x + w, y + h));
+          surface.lineTo(...point(x, y + h));
+          surface.closePath();
+        },
+        roundRect(x, y, w, h, radii) {
+          const rounded = roundedRect(x, y, w, h, radii);
+          if (rounded) surface.roundRect(rounded.values, rounded.counterclockwise);
+        },
+        fill(pathOrRule = "nonzero", rule = "nonzero") {
+          const path = pathOrRule instanceof CanvasPath2D ? pathOrRule : void 0;
+          const evenOdd = useEvenOdd(typeof pathOrRule === "string" ? pathOrRule : rule);
+          withPath(path, () => surface.fill(paint(), evenOdd));
+        },
+        stroke(path) {
+          withPath(path, () => surface.stroke(strokePaint()));
+        },
+        clip(pathOrRule = "nonzero", rule = "nonzero") {
+          const path = pathOrRule instanceof CanvasPath2D ? pathOrRule : void 0;
+          const evenOdd = useEvenOdd(typeof pathOrRule === "string" ? pathOrRule : rule);
+          withPath(path, () => surface.clip(evenOdd));
+        },
+        isPointInPath(...args) {
+          if (typeof args[0] === "number") return surface.isPointInPath(args[0], args[1], useEvenOdd(args[2] ?? "nonzero"));
+          const [path, x, y, rule = "nonzero"] = args;
+          return withPath(path, () => surface.isPointInPath(x, y, useEvenOdd(rule)));
+        },
+        isPointInStroke(...args) {
+          if (typeof args[0] === "number") return surface.isPointInStroke(args[0], args[1], strokePaint());
+          const [path, x, y] = args;
+          return withPath(path, () => surface.isPointInStroke(x, y, strokePaint()));
+        },
+        strokeRect(x, y, w, h) {
+          surface.strokeRect(x, y, w, h, strokePaint());
+        },
+        fillRect(x, y, w, h) {
+          surface.fillRect(x, y, w, h, paint());
+        },
+        clearRect(x, y, w, h) {
+          surface.clearRect(x, y, w, h);
+        },
+        createImageData(a, b, settings) {
+          if (a instanceof CanvasImageData) return new CanvasImageData(a.width, a.height);
+          return new CanvasImageData(Math.abs(Math.trunc(a)), Math.abs(Math.trunc(b)), settings);
+        },
+        getImageData(x, y, w, h, settings) {
+          const rect = pixelRect(x, y, w, h);
+          const image = new CanvasImageData(rect.width, rect.height, settings);
+          const left = Math.max(0, rect.x), top = Math.max(0, rect.y);
+          const right = Math.min(width2, rect.x + rect.width), bottom = Math.min(height2, rect.y + rect.height);
+          if (right <= left || bottom <= top) return image;
+          const rowBytes = (right - left) * 4;
+          const data = surface.readPixels(left, top, right - left, bottom - top);
+          for (let row = top; row < bottom; row++) {
+            const src = (row - top) * rowBytes;
+            const offset = ((row - rect.y) * rect.width + left - rect.x) * 4;
+            image.data.set(data.subarray(src, src + rowBytes), offset);
+          }
+          return image;
+        },
+        putImageData(image, x, y, dirtyX = 0, dirtyY = 0, dirtyW = image.width, dirtyH = image.height) {
+          if (!(image instanceof CanvasImageData)) throw new TypeError("Expected ImageData");
+          if (!finite(x, y)) return;
+          x = Math.trunc(x);
+          y = Math.trunc(y);
+          const dirty = pixelRect(dirtyX, dirtyY, dirtyW, dirtyH);
+          const left = Math.max(0, dirty.x, -x), top = Math.max(0, dirty.y, -y);
+          const right = Math.min(image.width, dirty.x + dirty.width, width2 - x);
+          const bottom = Math.min(image.height, dirty.y + dirty.height, height2 - y);
+          if (right <= left || bottom <= top) return;
+          const rowBytes = (right - left) * 4;
+          const bytes = new Uint8Array(rowBytes * (bottom - top));
+          for (let row = top; row < bottom; row++) {
+            const offset = (row * image.width + left) * 4;
+            bytes.set(image.data.subarray(offset, offset + rowBytes), (row - top) * rowBytes);
+          }
+          surface.writePixels(x + left, y + top, right - left, bottom - top, bytes);
+        },
+        drawImage(source, ...args) {
+          const { texture: sourceTexture, premultiplied } = imageSource(source);
+          if (!finite(...args)) return;
+          const iw = sourceTexture.width, ih = sourceTexture.height;
+          let [sx, sy, sw, sh, dx, dy, dw, dh] = args.length === 8 ? args : [0, 0, iw, ih, args[0], args[1], args[2] ?? iw, args[3] ?? ih];
+          if (sw < 0) {
+            sx += sw;
+            sw = -sw;
+          }
+          if (sh < 0) {
+            sy += sh;
+            sh = -sh;
+          }
+          if (dw < 0) {
+            dx += dw;
+            dw = -dw;
+          }
+          if (dh < 0) {
+            dy += dh;
+            dh = -dh;
+          }
+          if (!sw || !sh || !dw || !dh) return;
+          const left = Math.max(0, sx), top = Math.max(0, sy);
+          const right = Math.min(iw, sx + sw), bottom = Math.min(ih, sy + sh);
+          if (right <= left || bottom <= top) return;
+          surface.drawImage(
+            sourceTexture,
+            [
+              left,
+              top,
+              right - left,
+              bottom - top,
+              dx + (left - sx) * dw / sw,
+              dy + (top - sy) * dh / sh,
+              (right - left) * dw / sw,
+              (bottom - top) * dh / sh,
+              state.alpha,
+              composites[state.composite]
+            ],
+            premultiplied,
+            sampling(),
+            effects()
+          );
+          if ("flush" in source) surface.flush();
+        }
+      };
+      const canvas = {
+        dispose,
+        addFont(name, bytes) {
+          surface.addFont(name, bytes);
+        },
+        width: width2,
+        height: height2,
+        getContext(kind) {
+          return kind === "2d" ? context : null;
+        },
+        flush() {
+          surface.flush();
+          return texture;
+        }
+      };
+      return borrowed ? canvas : life.guard(canvas);
+    });
+  }
+  function canvasImageDecoder(device2, life, Surface, temporary = false) {
+    return (encoded) => life.run(() => {
+      const { width: width2, height: height2, bytes } = Surface.decodeImage(encoded);
+      if (width2 > device2.limits.maxTextureDimension2D || height2 > device2.limits.maxTextureDimension2D) {
+        throw new RangeError("Decoded image exceeds the device texture limit");
+      }
+      const texture = device2.createTexture({
+        size: [width2, height2],
+        format: "rgba8unorm",
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
+      });
+      try {
+        device2.queue.writeTexture({ texture }, bytes, { bytesPerRow: width2 * 4 }, [width2, height2]);
+      } catch (error) {
+        texture.destroy();
+        throw error;
+      }
+      if (!temporary) life.onDispose(() => texture.destroy());
+      return life.guard({ texture, width: width2, height: height2, premultiplied: true });
+    });
+  }
+
+  // src/td-p5-shapes.ts
+  var composites2 = [
+    "source-over",
+    "lighter",
+    "darken",
+    "lighten",
+    "difference",
+    "exclusion",
+    "multiply",
+    "screen",
+    "copy",
+    "destination-out",
+    "overlay",
+    "hard-light",
+    "soft-light",
+    "color-dodge",
+    "color-burn"
+  ];
+  var P5Canvas = class {
+    constructor(owner) {
+      this.owner = owner;
+    }
+    get width() {
+      return this.owner.width;
+    }
+    get height() {
+      return this.owner.height;
+    }
+    flush() {
+      return this.owner.flush();
+    }
+    getContext(kind) {
+      return this.owner.getContext(kind);
+    }
+  };
+  var ShapeRenderer = class extends ColorRenderer {
+    constructor(device2, width2, height2, services, lazyLayer = false) {
+      super(device2, { width: width2, height: height2, sampleCount: 1, lazyLayer }, services.fonts);
+      this.services = services;
+      this.namedColor = services.Surface?.namedColor;
+    }
+    surface;
+    ctx;
+    faces = /* @__PURE__ */ new Map();
+    closed = false;
+    clipping = false;
+    inverted = false;
+    order = 3;
+    controls = [];
+    knots = [];
+    ends = "include";
+    INCLUDE = "include";
+    EXCLUDE = "exclude";
+    JOIN = "join";
+    P2D = "p2d";
+    savedEnds = [];
+    beginFrame() {
+      if (this.closed) throw new Error("Removed graphics surface");
+      super.beginFrame();
+      this.resetMatrix();
+    }
+    // The two renderers share a single texture. Submit only when the next
+    // operation actually needs to observe work from the other renderer.
+    canvasPending = false;
+    overrides = /* @__PURE__ */ new Set();
+    overrideStack = [];
+    publicContext;
+    submitBatch() {
+      if (this._batches.length || this._clearRequested || !this._hasRenderedFrame) {
+        const shape = this._shape;
+        super.endFrame();
+        super.beginFrame();
+        this._shape = shape;
+      }
+    }
+    batch() {
+      if (!this.ctx) return true;
+      if (this.clipping || this.overrides.size || this._state.eraseMode || this._state.blendMode !== this.BLEND && this._state.blendMode !== this.ADD)
+        return false;
+      if (this.canvasPending) {
+        this.surface.flush();
+        this.canvasPending = false;
+      }
+      return true;
+    }
+    endFrame() {
+      return this.flush();
+    }
+    flush() {
+      if (this.closed) throw new Error("Removed graphics surface");
+      this.submitBatch();
+      if (this.canvasPending) {
+        this.surface.flush();
+        this.canvasPending = false;
+      }
+      return this.outputTexture;
+    }
+    // Track Canvas-only state across both p.push/pop and context.save/restore.
+    // The public view also notices direct assignments that bypass p5 styles.
+    observe(context, external) {
+      const owner = this.surface;
+      const methods = /* @__PURE__ */ new Map();
+      const paint = /* @__PURE__ */ new Set([
+        "fill",
+        "stroke",
+        "drawImage",
+        "fillRect",
+        "strokeRect",
+        "clearRect",
+        "fillText",
+        "strokeText",
+        "putImageData",
+        "reset"
+      ]);
+      const transform = /* @__PURE__ */ new Set([
+        "scale",
+        "rotate",
+        "translate",
+        "transform",
+        "setTransform",
+        "resetTransform"
+      ]);
+      return new Proxy(context, {
+        get: (target, key) => {
+          if (methods.has(key)) return methods.get(key);
+          const value = Reflect.get(target, key, target);
+          if (typeof value !== "function") return value;
+          const method = (...args) => {
+            if (this.closed || owner !== this.surface) throw new Error("Removed graphics surface");
+            const name = String(key);
+            if (external) {
+              if (transform.has(name)) this.overrides.add("transform");
+              if (name === "setLineDash") this.overrides.add("dash");
+            } else {
+              if (name === "save") this.overrideStack.push(new Set(this.overrides));
+              if (name === "restore" && this.overrideStack.length) this.overrides = this.overrideStack.pop();
+              if (name === "clip") this.overrides.add("clip");
+              if (name === "reset") {
+                this.overrideStack = [];
+                this.overrides = /* @__PURE__ */ new Set(["reset"]);
+              }
+              if (paint.has(name) || name === "getImageData" || name === "createPattern") {
+                this.submitBatch();
+                if (paint.has(name)) this.canvasPending = true;
+              }
+            }
+            return Reflect.apply(value, target, args);
+          };
+          methods.set(key, method);
+          return method;
+        },
+        set: (target, key, value) => {
+          if (this.closed || owner !== this.surface) throw new Error("Removed graphics surface");
+          const ok = Reflect.set(target, key, value, target);
+          if (external) this.overrides.add(key);
+          else this.overrides.delete(key);
+          return ok;
+        }
+      });
+    }
+    canvas = new P5Canvas(this);
+    getContext(kind) {
+      return kind === "2d" ? this.drawingContext : null;
+    }
+    get drawingContext() {
+      if (this.closed) throw new Error("Removed graphics surface");
+      if (this.publicContext) return this.publicContext;
+      const { Surface, life } = this.services;
+      if (!Surface) throw new Error("drawingContext requires the Graphite runtime");
+      this.flush();
+      const surface = canvas2DBinding(
+        this.device,
+        life,
+        Surface,
+        this.width,
+        this.height,
+        this.outputTexture,
+        this.canvas
+      )();
+      this.surface = surface;
+      const c = surface.getContext("2d");
+      this.ctx = this.observe(c, false);
+      this.publicContext = this.observe(this.ctx, true);
+      for (const [name, bytes] of this.faces) surface.addFont(name, bytes);
+      for (const state of this._stack) {
+        this.sync(c, state);
+        this.ctx.save();
+      }
+      this.sync(c, this._state);
+      return this.publicContext;
+    }
+    replaceTarget(texture) {
+      this.surface?.dispose();
+      this.surface = void 0;
+      this.ctx = void 0;
+      this.publicContext = void 0;
+      this.overrides.clear();
+      this.overrideStack = [];
+      this.canvasPending = false;
+      this._replaceTarget(texture);
+    }
+    worldToScreen(x, y = 0) {
+      if (typeof x === "object") {
+        y = x.y;
+        x = x.x;
+      }
+      const [a, b, c, d, e, f] = this.currentMatrix();
+      return this.createVector(a * x + c * y + e, b * x + d * y + f);
+    }
+    screenToWorld(x, y = 0) {
+      if (typeof x === "object") {
+        y = x.y;
+        x = x.x;
+      }
+      const [a, b, c, d, e, f] = this.currentMatrix();
+      const det = a * d - b * c;
+      if (!det) throw new RangeError("Cannot invert singular transform");
+      return this.createVector((d * (x - e) - c * (y - f)) / det, (a * (y - f) - b * (x - e)) / det);
+    }
+    currentMatrix() {
+      if (!this.ctx) return this._state.matrix;
+      const { a, b, c, d, e, f } = this.ctx.getTransform();
+      return [a, b, c, d, e, f];
+    }
+    sync(c, s) {
+      const [a, b, d, e, x, y] = s.matrix;
+      c.setTransform(a, b, d, e, x, y);
+      c.fillStyle = css(s.fillColor);
+      c.strokeStyle = css(s.strokeColor);
+      c.lineWidth = s.strokeWeight;
+      c.miterLimit = s.strokeMiterLimit;
+      c.lineCap = s.strokeCap === this.ROUND ? "round" : s.strokeCap === this.SQUARE ? "butt" : "square";
+      c.lineJoin = s.strokeJoin === this.ROUND ? "round" : s.strokeJoin === this.BEVEL ? "bevel" : "miter";
+      c.globalCompositeOperation = s.eraseMode ? "destination-out" : composites2[s.blendMode - this.BLEND];
+    }
+    dispose() {
+      if (this.closed) return;
+      this.closed = true;
+      this.surface?.dispose();
+      this.faces.clear();
+      super.dispose();
+    }
+    push() {
+      super.push();
+      this.ctx?.save();
+      this.savedEnds.push(this.ends);
+    }
+    pop() {
+      if (!this._stack.length) return;
+      super.pop();
+      this.ctx?.restore();
+      this.ends = this.savedEnds.pop();
+    }
+    resetMatrix() {
+      super.resetMatrix();
+      this.ctx?.resetTransform();
+      this.overrides.delete("transform");
+    }
+    translate(x, y = 0) {
+      if (typeof x === "object") {
+        y = x.y;
+        x = x.x;
+      }
+      super.translate(x, y);
+      this.ctx?.translate(x, y);
+    }
+    scale(x, y) {
+      if (Array.isArray(x)) {
+        y = x[1];
+        x = x[0];
+      }
+      if (typeof x === "object") {
+        y = x.y;
+        x = x.x;
+      }
+      super.scale(x, y);
+      this.ctx?.scale(x, y ?? x);
+    }
+    rotate(angle) {
+      const a = this._toRadians(angle);
+      super.rotate(a);
+      this.ctx?.rotate(a);
+    }
+    shearX(angle) {
+      this.applyMatrix(1, 0, Math.tan(this._toRadians(angle)), 1, 0, 0);
+    }
+    shearY(angle) {
+      this.applyMatrix(1, Math.tan(this._toRadians(angle)), 0, 1, 0, 0);
+    }
+    applyMatrix(...args) {
+      const [a, b, c, d, e, f] = args.length === 1 ? args[0] : args;
+      super.applyMatrix(a, b, c, d, e, f);
+      this.ctx?.transform(a, b, c, d, e, f);
+    }
+    fill(v, b, c, a) {
+      super.fill(v, b, c, a);
+      if (this.ctx) this.ctx.fillStyle = css(this._state.fillColor);
+    }
+    stroke(v, b, c, a) {
+      super.stroke(v, b, c, a);
+      if (this.ctx) this.ctx.strokeStyle = css(this._state.strokeColor);
+    }
+    strokeWeight(n) {
+      super.strokeWeight(n);
+      if (this.ctx) this.ctx.lineWidth = n;
+    }
+    strokeCap(n) {
+      super.strokeCap(n);
+      if (this.ctx) this.ctx.lineCap = n === this.ROUND ? "round" : n === this.SQUARE ? "butt" : "square";
+    }
+    strokeJoin(n) {
+      super.strokeJoin(n);
+      if (this.ctx) this.ctx.lineJoin = n === this.ROUND ? "round" : n === this.BEVEL ? "bevel" : "miter";
+    }
+    strokeMiterLimit(n) {
+      super.strokeMiterLimit(n);
+      if (this.ctx) this.ctx.miterLimit = n;
+    }
+    blendMode(mode) {
+      super.blendMode(mode);
+      if (this.services.Surface && mode !== this.BLEND && mode !== this.ADD) void this.drawingContext;
+      if (this.ctx) this.ctx.globalCompositeOperation = composites2[mode - this.BLEND];
+    }
+    erase(fill = 255, stroke = 255) {
+      super.erase(fill, stroke);
+      if (this.ctx) this.ctx.globalCompositeOperation = "destination-out";
+    }
+    noErase() {
+      super.noErase();
+      this.blendMode(this._state.blendMode);
+    }
+    smooth() {
+      void this.drawingContext;
+      this.ctx.imageSmoothingEnabled = true;
+    }
+    noSmooth() {
+      void this.drawingContext;
+      this.ctx.imageSmoothingEnabled = false;
+    }
+    clear() {
+      if (!this.batch()) {
+        const c = this.ctx;
+        c.save();
+        c.resetTransform();
+        c.clearRect(0, 0, this.width, this.height);
+        c.restore();
+      } else {
+        this._batches.length = 0;
+        super.clear();
+      }
+    }
+    background(...values) {
+      const color = this._parseColor(...values);
+      if (!this.batch()) {
+        const c = this.ctx;
+        c.save();
+        c.resetTransform();
+        c.globalCompositeOperation = "source-over";
+        c.fillStyle = css(color);
+        c.fillRect(0, 0, this.width, this.height);
+        c.restore();
+      } else if (color[3] === 1) {
+        this._batches.length = 0;
+        this._clearRequested = true;
+        this._clearColor = color;
+      } else if (color[3] > 0) {
+        super.push();
+        super.resetMatrix();
+        super.noStroke();
+        super.noErase();
+        super.blendMode(this.BLEND);
+        this._state.fillColor = color;
+        this._state.fillEnabled = true;
+        super.rectMode(this.CORNER);
+        super.rect(0, 0, this.width, this.height);
+        super.pop();
+      }
+    }
+    beginClip(options = {}) {
+      if (this.clipping) throw new Error("Nested beginClip");
+      const c = this.drawingContext;
+      c.beginPath();
+      this.clipping = true;
+      this.inverted = !!options.invert;
+      if (this.inverted) {
+        c.save();
+        c.resetTransform();
+        c.rect(0, 0, this.width, this.height);
+        c.restore();
+      }
+    }
+    endClip() {
+      if (!this.clipping) throw new Error("Expected beginClip");
+      this.clipping = false;
+      this.drawingContext.clip(this.inverted ? "evenodd" : "nonzero");
+    }
+    clip(fn, options) {
+      this.beginClip(options);
+      try {
+        fn();
+      } finally {
+        this.endClip();
+      }
+    }
+    path() {
+      const c = this.ctx;
+      if (!this.clipping) c.beginPath();
+      return c;
+    }
+    paint(fill = true, holes = false) {
+      if (this.clipping) return;
+      const c = this.ctx, s = this._state;
+      if (s.eraseMode) {
+        c.save();
+        c.fillStyle = css([1, 1, 1, s.eraseFillStrength / 255]);
+        c.strokeStyle = css([1, 1, 1, s.eraseStrokeStrength / 255]);
+      }
+      if (fill && s.fillEnabled) c.fill(holes ? "evenodd" : "nonzero");
+      if (s.strokeEnabled && s.strokeWeight > 0) c.stroke();
+      if (s.eraseMode) c.restore();
+    }
+    rect(...args) {
+      if (this.batch()) return super.rect(...args);
+      const [x, y, w, h, tl, tr = tl, br = tr, bl = br] = args;
+      const r = this._resolveRect(x, y, w, h), c = this.path();
+      if (tl === void 0) c.rect(r.x, r.y, r.w, r.h);
+      else c.roundRect(r.x, r.y, r.w, r.h, [tl, tr, br, bl]);
+      this.paint();
+    }
+    ellipse(x, y, w, h) {
+      if (this.batch()) return super.ellipse(x, y, w, h);
+      const { cx, cy, rx, ry } = this._resolveEllipse(x, y, w, h), c = this.path();
+      c.moveTo(cx + rx, cy);
+      c.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI);
+      c.closePath();
+      this.paint();
+    }
+    arc(x, y, w, h, start, end, mode) {
+      const a = this._toRadians(start), b = this._toRadians(end);
+      if (!this.ctx && !this.services.Surface) return super.arc(x, y, w, h, a, b, mode);
+      void this.drawingContext;
+      const { cx, cy, rx, ry } = this._resolveEllipse(x, y, w, h), c = this.path();
+      const arc = () => {
+        c.moveTo(cx + rx * Math.cos(a), cy + ry * Math.sin(a));
+        c.ellipse(cx, cy, rx, ry, 0, a, b);
+      };
+      arc();
+      if (mode === this.PIE || mode === void 0) {
+        c.lineTo(cx, cy);
+        c.closePath();
+      }
+      if (mode === this.CHORD) c.closePath();
+      if (mode === void 0 && !this.clipping) {
+        if (this._state.fillEnabled) c.fill();
+        c.beginPath();
+        arc();
+        this.paint(false);
+      } else this.paint();
+    }
+    point(x, y) {
+      if (this.batch()) return super.point(x, y);
+      if (!this._state.strokeEnabled) return;
+      const c = this.path();
+      c.moveTo(x + c.lineWidth / 2, y);
+      c.arc(x, y, c.lineWidth / 2, 0, 2 * Math.PI);
+      if (!this.clipping) {
+        c.save();
+        c.fillStyle = c.strokeStyle;
+        c.fill();
+        c.restore();
+      }
+    }
+    line(x, y, x2, y2) {
+      if (this.batch()) return super.line(x, y, x2, y2);
+      const c = this.path();
+      c.moveTo(x, y);
+      c.lineTo(x2, y2);
+      this.paint(false);
+    }
+    polygon(v) {
+      const c = this.path();
+      c.moveTo(v[0], v[1]);
+      for (let i = 2; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]);
+      c.closePath();
+      this.paint();
+    }
+    triangle(...v) {
+      if (!this.batch()) this.polygon(v);
+      else super.triangle(...v);
+    }
+    quad(...v) {
+      if (!this.batch()) this.polygon(v);
+      else super.quad(...v);
+    }
+    bezier(...v) {
+      if (this.batch()) return super.bezier(...v);
+      const [x, y, ...args] = v, c = this.path();
+      c.moveTo(x, y);
+      c.bezierCurveTo(...args);
+      this.paint(false);
+    }
+    curve(...v) {
+      if (this.batch()) return super.curve(...v);
+      const [a, b, c, d] = this._catmullRomToBezier(
+        [v[0], v[1]],
+        [v[2], v[3]],
+        [v[4], v[5]],
+        [v[6], v[7]],
+        this._state.curveTightness
+      );
+      this.bezier(...a, ...b, ...c, ...d);
+    }
+    spline(...v) {
+      this.beginShape();
+      for (let i = 0; i < v.length; i += 2) this.splineVertex(v[i], v[i + 1]);
+      this.endShape();
+    }
+    bezierOrder(n) {
+      if (n === void 0) return this.order;
+      if (n !== 2 && n !== 3) throw new RangeError("Expected order 2 or 3");
+      this.order = n;
+    }
+    bezierVertex(...v) {
+      if (v.length === 6) return super.bezierVertex(...v);
+      this.controls.push(v);
+      if (this.controls.length === this.order) {
+        const [a, b, c] = this.controls;
+        this.controls = [];
+        if (c) super.bezierVertex(...a, ...b, ...c);
+        else super.quadraticVertex(...a, ...b);
+      }
+    }
+    splineProperties(props) {
+      if (!props) return { ends: this.ends, tightness: this._state.curveTightness };
+      if (props.ends !== void 0) this.ends = props.ends;
+      if (props.tightness !== void 0) this.curveTightness(props.tightness);
+    }
+    splineProperty(key, value) {
+      if (value === void 0) return this.splineProperties()[key];
+      this.splineProperties({ [key]: value });
+    }
+    splineVertex(x, y) {
+      this.knots.push([x, y]);
+    }
+    beginShape(kind) {
+      this.controls = [];
+      this.knots = [];
+      this.order = 3;
+      super.beginShape(kind);
+    }
+    finishKnots(close = false) {
+      const v = this.knots;
+      if (!v.length) return;
+      this.knots = [];
+      close ||= this.ends === this.JOIN;
+      if (close && v.length > 2) v.push(v[0]);
+      if ((close || this.ends !== this.EXCLUDE) && v.length > 1) {
+        v.unshift(close ? v[v.length - 2] : v[0]);
+        v.push(close ? v[2] : v[v.length - 1]);
+      }
+      for (const point of v) super.curveVertex(...point);
+    }
+    vertex(x, y) {
+      this.finishKnots();
+      super.vertex(x, y);
+    }
+    beginContour() {
+      this.finishKnots();
+      super.beginContour();
+      if (this._shape) this._shape.curvePoints = [];
+    }
+    endContour() {
+      this.finishKnots();
+      super.endContour();
+      if (this._shape) this._shape.curvePoints = [];
+    }
+    endShape(mode) {
+      this.finishKnots(mode === this.CLOSE);
+      if (this.batch() || !this._shape) return super.endShape(mode);
+      if (this._shape.kind !== null) {
+        this.flush();
+        return super.endShape(mode);
+      }
+      const c = this.path(), { rings } = this._shape;
+      this._shape = null;
+      for (const ring of rings) {
+        if (!ring.length) continue;
+        c.moveTo(...ring[0]);
+        for (let i = 1; i < ring.length; i++) c.lineTo(...ring[i]);
+        if (mode === this.CLOSE || ring !== rings[0]) c.closePath();
+      }
+      this.paint(true, rings.length > 1);
+    }
+  };
+
+  // src/td-p5.ts
+  var LocalFont = class {
+    constructor(owner, family, bytes) {
+      this.owner = owner;
+      this.family = family;
+      this.bytes = bytes;
+    }
+    toString() {
+      return this.family;
+    }
+    textBounds(text, x, y, size) {
+      this.owner.push();
+      try {
+        this.owner.textFont(this, size);
+        return this.owner.textBounds(text, x, y);
+      } finally {
+        this.owner.pop();
+      }
+    }
+  };
+  var TOPRenderer = class _TOPRenderer extends ShapeRenderer {
+    unregister;
+    validateSize(w, h) {
+      const max = this.device.limits.maxTextureDimension2D;
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > max || h > max || w * h > 67108864)
+        throw new RangeError("Invalid graphics dimensions");
+    }
+    layer(w, h) {
+      this.validateSize(w, h);
+      const layer = new _TOPRenderer(this.device, w, h, this.services, true);
+      layer.unregister = this.services.life.trackCleanup(() => layer.dispose());
+      return layer;
+    }
+    createGraphics(w, h, mode = this.P2D) {
+      if (mode !== this.P2D) throw new Error("Only P2D graphics are supported");
+      return this.layer(w, h);
+    }
+    createImage(w, h) {
+      return this.layer(w, h);
+    }
+    resize(w, h) {
+      if (!this.unregister) throw new Error("Set the main TOP dimensions in TouchDesigner");
+      if (w === 0) w = Math.max(1, Math.floor(this.width * h / this.height));
+      if (h === 0) h = Math.max(1, Math.floor(this.height * w / this.width));
+      this.validateSize(w, h);
+      if (w === this.width && h === this.height) return;
+      const { Surface, life } = this.services;
+      if (!Surface) throw new Error("Image resizing requires Graphite");
+      this.flush();
+      const next = this.device.createTexture({
+        size: [w, h],
+        format: this.format,
+        usage: this.outputTexture.usage
+      });
+      try {
+        const canvas = canvas2DBinding(this.device, life, Surface, w, h, next)();
+        try {
+          const c = canvas.getContext("2d");
+          c.clearRect(0, 0, w, h);
+          c.drawImage(this, 0, 0, w, h);
+          canvas.flush();
+        } finally {
+          canvas.dispose();
+        }
+      } catch (e) {
+        next.destroy();
+        throw e;
+      }
+      this.replaceTarget(next);
+    }
+    resizeCanvas(w, h) {
+      this.resize(w, h);
+      this.clear();
+    }
+    mask(source = this) {
+      const c = this.drawingContext;
+      c.save();
+      try {
+        c.resetTransform();
+        c.globalCompositeOperation = "destination-in";
+        c.drawImage(source, 0, 0, this.width, this.height);
+      } finally {
+        c.restore();
+      }
+    }
+    remove() {
+      if (this.unregister) {
+        this.unregister();
+        this.unregister = void 0;
+        this.dispose();
+      }
+    }
+    async loadBytes(path) {
+      return this.services.read(path);
+    }
+    async loadStrings(path) {
+      return utf8Decode(await this.services.read(path)).split(/\r\n?|\n/);
+    }
+    async loadJSON(path) {
+      return JSON.parse(utf8Decode(await this.services.read(path)));
+    }
+    async loadImage(path) {
+      const { Surface, life, read } = this.services;
+      if (!Surface) throw new Error("Image decoding requires the Graphite runtime");
+      const bytes = await read(path);
+      const image = canvasImageDecoder(this.device, life, Surface, true)(bytes);
+      let layer;
+      try {
+        layer = this.createImage(image.width, image.height);
+        layer.drawingContext.drawImage(life.unwrap(image), 0, 0);
+        layer.flush();
+        return layer;
+      } catch (e) {
+        layer?.remove();
+        throw e;
+      } finally {
+        image.texture.destroy();
+      }
+    }
+    async loadFont(path, name) {
+      const bytes = await this.services.read(String(path));
+      if (this.closed || !this._requireTextSubsystem()?.engine.loadFontBytes(bytes))
+        throw new Error("Could not load font " + path);
+      const family = name || String(path).split("/").pop().replace(/\.[^.]+$/, "");
+      this.faces.set(family, bytes);
+      this.surface?.addFont(family, bytes);
+      return name ? family : new LocalFont(this, family, bytes);
+    }
+    textFont(font, size) {
+      if (font instanceof LocalFont) {
+        if (this.faces.get(font.family) !== font.bytes) {
+          if (!this._requireTextSubsystem()?.engine.loadFontBytes(font.bytes)) throw new Error("Invalid font");
+          this.faces.set(font.family, font.bytes);
+          this.surface?.addFont(font.family, font.bytes);
+        }
+        return super.textFont(font.family, size);
+      }
+      return super.textFont(font, size);
+    }
+    textContext() {
+      const c = this.ctx, s = this._state;
+      const style = s.textStyle.includes("italic") ? "italic" : "normal";
+      const weight = s.textStyle.includes("bold") ? 700 : s.textWeight;
+      c.font = style + " " + weight + " " + s.textSize + 'px "' + s.textFontFamily + '"';
+      c.textAlign = s.textAlignH;
+      c.textBaseline = s.textAlignV === "center" ? "middle" : s.textAlignV;
+      c.direction = s.textDirection;
+      return c;
+    }
+    canvasText() {
+      if (!this.ctx && this.services.Surface && this.faces.has(this._state.textFontFamily))
+        void this.drawingContext;
+      return this.ctx;
+    }
+    layout(value, x, y, w, h) {
+      const s = this._state, c = this.ctx;
+      const lines = [];
+      for (const paragraph of String(value).split("\n")) {
+        if (w === void 0) {
+          lines.push(paragraph);
+          continue;
+        }
+        const words = s.textWrap === "WORD";
+        let line = "";
+        for (const token of words ? paragraph.split(/(\s+)/) : Array.from(paragraph)) {
+          if (line && c.measureText(line + token).width > w) {
+            lines.push(words ? line.trimEnd() : line);
+            line = words ? token.trimStart() : token;
+          } else line += token;
+        }
+        if (line || !paragraph) lines.push(line);
+      }
+      if (w !== void 0) {
+        if (s.textAlignH === "center") x += w / 2;
+        if (s.textAlignH === "right") x += w;
+      }
+      const rows = h === void 0 ? lines.length : Math.min(lines.length, Math.max(0, Math.floor((h - s.textSize) / s.textLeading) + 1));
+      const span = Math.max(0, rows - 1) * s.textLeading;
+      if (s.textAlignV === "center") y += ((h ?? 0) - span) / 2;
+      if (s.textAlignV === "bottom") y += (h ?? 0) - span;
+      if (s.textAlignV === "alphabetic" && w !== void 0) c.textBaseline = "top";
+      return { lines, x, y, rows };
+    }
+    bounds(value, x, y, w, h, full = false) {
+      const c = this.ctx;
+      c.save();
+      try {
+        this.textContext();
+        const layout = this.layout(value, x, y, w, h);
+        if (!layout.rows) return { x, y, w: 0, h: 0 };
+        let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+        for (let i = 0; i < layout.rows; i++) {
+          const metrics = c.measureText(layout.lines[i]);
+          const base = layout.y + i * this._state.textLeading;
+          left = Math.min(left, layout.x - metrics.actualBoundingBoxLeft);
+          right = Math.max(right, layout.x + metrics.actualBoundingBoxRight);
+          top = Math.min(top, base - (full ? metrics.fontBoundingBoxAscent : metrics.actualBoundingBoxAscent));
+          bottom = Math.max(
+            bottom,
+            base + (full ? metrics.fontBoundingBoxDescent : metrics.actualBoundingBoxDescent)
+          );
+        }
+        return { x: left, y: top, w: right - left, h: bottom - top };
+      } finally {
+        c.restore();
+      }
+    }
+    textBounds(value, x, y, w, h) {
+      return this.canvasText() ? this.bounds(value, x, y, w, h) : super.textBounds(value, x, y, w, h);
+    }
+    fontBounds(value, x, y, w, h) {
+      return this.canvasText() ? this.bounds(value, x, y, w, h, true) : super.fontBounds(value, x, y, w, h);
+    }
+    fontWidth(value) {
+      return this.canvasText() ? this.textWidth(value) : super.fontWidth(value);
+    }
+    textAscent(value) {
+      if (!this.canvasText()) return super.textAscent(value);
+      return -this.bounds(String(value ?? "Mg"), 0, 0, void 0, void 0, value === void 0).y;
+    }
+    textDescent(value) {
+      if (!this.canvasText()) return super.textDescent(value);
+      const box = this.bounds(String(value ?? "Mg"), 0, 0, void 0, void 0, value === void 0);
+      return box.h + box.y;
+    }
+    fontAscent() {
+      return this.canvasText() ? this.textAscent() : super.fontAscent();
+    }
+    fontDescent() {
+      return this.canvasText() ? this.textDescent() : super.fontDescent();
+    }
+    textWidth(text) {
+      if (!this.canvasText() || !this.ctx) return super.textWidth(text);
+      this.ctx.save();
+      try {
+        const c = this.textContext();
+        return String(text).split("\n").reduce((w, line) => Math.max(w, c.measureText(line).width), 0);
+      } finally {
+        this.ctx.restore();
+      }
+    }
+    text(value, x, y, w, h) {
+      if (!this.ctx && !this.faces.has(this._state.textFontFamily)) return super.text(value, x, y, w, h);
+      if (!this.ctx && !this.services.Surface) return super.text(value, x, y, w, h);
+      void this.drawingContext;
+      const s = this._state, c = this.ctx;
+      c.save();
+      try {
+        this.textContext();
+        if (!s.fillSet) c.fillStyle = "black";
+        const layout = this.layout(String(value), x, y, w, h);
+        const { lines, rows } = layout;
+        x = layout.x;
+        y = layout.y;
+        for (let i = 0; i < rows; i++) {
+          if (s.fillEnabled) c.fillText(lines[i], x, y + i * s.textLeading);
+          if (s.strokeEnabled && s.strokeSet) c.strokeText(lines[i], x, y + i * s.textLeading);
+        }
+      } finally {
+        c.restore();
+      }
+    }
+    image(img, x, y, w, h, sx = 0, sy = 0, sw, sh) {
+      if (!this.ctx && !(img instanceof _TOPRenderer) && !sx && !sy && sw === void 0 && sh === void 0)
+        return super.image(img, x, y, w, h);
+      if (!this.services.Surface) {
+        super.image(img instanceof _TOPRenderer ? { texture: img.flush() } : img, x, y, w, h);
+        return;
+      }
+      const src = img instanceof _TOPRenderer ? img : img.texture;
+      w ??= src.width;
+      h ??= src.height;
+      sw ??= src.width;
+      sh ??= src.height;
+      if (this._state.imageMode === this.CENTER) {
+        x -= w / 2;
+        y -= h / 2;
+      }
+      if (this._state.imageMode === this.CORNERS) {
+        w -= x;
+        h -= y;
+      }
+      void this.drawingContext;
+      const c = this.ctx;
+      const [r, g6, b, a] = this._state.tint;
+      c.save();
+      try {
+        c.globalAlpha *= a;
+        if (!(img instanceof _TOPRenderer) && img.flipY) {
+          c.translate(0, 2 * y + h);
+          c.scale(1, -1);
+        }
+        if (r === 1 && g6 === 1 && b === 1) c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        else {
+          const buffer = this.layer(src.width, src.height);
+          try {
+            const t = buffer.drawingContext;
+            t.drawImage(img, 0, 0);
+            t.globalCompositeOperation = "multiply";
+            t.fillStyle = "rgb(" + r * 255 + "," + g6 * 255 + "," + b * 255 + ")";
+            t.fillRect(0, 0, src.width, src.height);
+            t.globalCompositeOperation = "destination-in";
+            t.drawImage(img, 0, 0);
+            c.drawImage(buffer, sx, sy, sw, sh, x, y, w, h);
+            this.flush();
+          } finally {
+            buffer.remove();
+          }
+        }
+      } finally {
+        c.restore();
+      }
+    }
+    copy(...args) {
+      if (args.length === 8) this.drawingContext.drawImage(this, ...args);
+      else {
+        const [source, ...region] = args;
+        this.drawingContext.drawImage(source, ...region);
+      }
+    }
+    blend(...args) {
+      this.push();
+      try {
+        this.blendMode(args.pop());
+        this.copy(...args);
+      } finally {
+        this.pop();
+      }
+    }
+    loadPixels() {
+      if (!this.services.Surface) return super.loadPixels();
+      this.pixels = this.drawingContext.getImageData(0, 0, this.width, this.height).data;
+      return Promise.resolve();
+    }
+    updatePixels(...args) {
+      if (!this.services.Surface) return super.updatePixels();
+      this.drawingContext.putImageData(
+        new CanvasImageData(this.pixels, this.width, this.height),
+        0,
+        0,
+        ...args
+      );
+    }
+    get(...args) {
+      if (!this.services.Surface) {
+        if (args.length === 2) return super.get(...args);
+        if (args.length === 4) return super.get(...args);
+        throw new Error("Image snapshots require Graphite");
+      }
+      if (args.length === 2) return Array.from(this.drawingContext.getImageData(...args, 1, 1).data);
+      const [x, y, w, h] = args.length ? args : [0, 0, this.width, this.height];
+      const image = this.createImage(w, h);
+      image.copy(this, x, y, w, h, 0, 0, w, h);
+      image.flush();
+      return image;
+    }
+    set(x, y, color) {
+      if (color instanceof _TOPRenderer) this.drawingContext.drawImage(color, x, y);
+      else super.set(x, y, color);
+    }
+  };
+
+  // src/td-external-image.ts
+  function externalCopies(device2, life) {
+    const pipelines = /* @__PURE__ */ new Map();
+    let scratch;
+    let uniform;
+    life.onDispose(() => {
+      scratch?.destroy();
+      uniform?.destroy();
+    });
+    return (src, dst, size) => {
+      const image = src.source;
+      const source = image?.flush?.() ?? image?.texture;
+      if (!source) throw new TypeError("Expected a 2D canvas, p5 image or texture image");
+      const input = life.unwrap(source), output = life.unwrap(dst.texture);
+      const [x, y] = coordinates(src.origin);
+      const [w, h = 1, layers = 1] = Symbol.iterator in size ? Array.from(size) : [size.width, size.height, size.depthOrArrayLayers];
+      if (![x, y, w, h].every((n) => Number.isSafeInteger(n) && n >= 0) || x + w > input.width || y + h > input.height || layers !== 1)
+        throw new RangeError("Invalid external image region");
+      if (!w || !h) return;
+      const dest = { texture: output, mipLevel: dst.mipLevel, origin: dst.origin, aspect: dst.aspect };
+      const premul = image.premultiplied ?? !!image.flush;
+      const convert = premul === !!dst.premultipliedAlpha ? 0 : premul ? 1 : 2;
+      const encoder = device2.createCommandEncoder();
+      if (!convert && !src.flipY && input.format === output.format && input !== output && input.usage & GPUTextureUsage.COPY_SRC) {
+        encoder.copyTextureToTexture({ texture: input, origin: [x, y] }, dest, [w, h]);
+      } else {
+        const format = output.format;
+        if (!["rgba8unorm", "bgra8unorm", "rgba8unorm-srgb", "bgra8unorm-srgb", "rgba16float"].includes(format))
+          throw new TypeError("Unsupported external image format");
+        if (!scratch || scratch.width < w || scratch.height < h || scratch.format !== format) {
+          scratch?.destroy();
+          scratch = device2.createTexture({
+            size: [w, h],
+            format,
+            usage: GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT
+          });
+        }
+        uniform ??= device2.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        device2.queue.writeBuffer(uniform, 0, new Uint32Array([x, y, src.flipY ? h : 0, convert]));
+        let pipeline = pipelines.get(format);
+        if (!pipeline) {
+          const module = device2.createShaderModule({
+            code: `
+          @group(0) @binding(0) var image:texture_2d<f32>;
+          @group(0) @binding(1) var<uniform> region:vec4u;
+          @vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
+            return vec4f(array(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3))[i],0,1);
+          }
+          @fragment fn fs(@builtin(position) pos:vec4f)->@location(0) vec4f{
+            var xy=vec2u(pos.xy);
+            if(region.z!=0u){xy.y=region.z-1u-xy.y;}
+            var c=textureLoad(image,xy+region.xy,0);
+            if(region.w==1u && c.a>0){c=vec4f(c.rgb/c.a,c.a);}
+            if(region.w==2u){c=vec4f(c.rgb*c.a,c.a);}
+            return c;
+          }`
+          });
+          pipeline = device2.createRenderPipeline({
+            layout: "auto",
+            vertex: { module, entryPoint: "vs" },
+            fragment: { module, entryPoint: "fs", targets: [{ format }] }
+          });
+          pipelines.set(format, pipeline);
+        }
+        const bind = device2.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: input.createView() },
+            { binding: 1, resource: { buffer: uniform } }
+          ]
+        });
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [{ view: scratch.createView(), loadOp: "clear", storeOp: "store" }]
+        });
+        pass.setScissorRect(0, 0, w, h);
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bind);
+        pass.draw(3);
+        pass.end();
+        encoder.copyTextureToTexture({ texture: scratch }, dest, [w, h]);
+      }
+      device2.queue.submit([encoder.finish()]);
+    };
+  }
+  function coordinates(origin = {}) {
+    const [x = 0, y = 0] = Symbol.iterator in origin ? Array.from(origin) : [origin.x, origin.y];
+    return [x, y];
+  }
 
   // src/td-parameters.ts
   function parameterSnapshot(value = {}) {
@@ -7124,6 +15283,7 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
   var g4 = globalThis;
   var guardGPU = g4.__avGuardGPU;
   delete g4.__avGuardGPU;
+  var mutatesArray = /* @__PURE__ */ new Set(["append", "reverse", "shorten", "splice", "arrayCopy", "shuffle"]);
   var scopes = /* @__PURE__ */ new Map();
   var SketchLifetime = class {
     id = g4.__hostRegister();
@@ -7132,7 +15292,27 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
     roots = /* @__PURE__ */ new Set();
     cleanups = [];
     resources = /* @__PURE__ */ new Set();
-    devices = /* @__PURE__ */ new Set();
+    shared;
+    copyExternal;
+    shareDevice(device2, copy) {
+      this.shared = device2;
+      this.copyExternal = copy;
+      this.guard(device2, "webgpu");
+      this.guard(device2.queue, "webgpu");
+    }
+    async borrowDevice(descriptor = {}) {
+      const device2 = this.shared;
+      for (const feature of descriptor.requiredFeatures ?? []) {
+        if (!device2.features.has(feature)) throw new TypeError("Unavailable shared device feature: " + feature);
+      }
+      for (const [key, value] of Object.entries(descriptor.requiredLimits ?? {})) {
+        if (value === void 0) continue;
+        const limit2 = device2.limits[key];
+        if (typeof limit2 !== "number" || (key.startsWith("min") ? value < limit2 : value > limit2))
+          throw new RangeError("Unavailable shared device limit: " + key);
+      }
+      return this.guard(device2, "webgpu");
+    }
     disposing = false;
     /** Synchronous, reverse registration order; called before GPU resources expire. */
     onDispose(callback) {
@@ -7141,6 +15321,13 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         if (typeof callback !== "function") throw new TypeError("onDispose requires a function");
         this.cleanups.push(callback);
       });
+    }
+    trackCleanup(fn) {
+      this.onDispose(fn);
+      return () => {
+        const i = this.cleanups.indexOf(fn);
+        if (i >= 0) this.cleanups.splice(i, 1);
+      };
     }
     constructor() {
       scopes.set(this.id, this);
@@ -7207,8 +15394,6 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         }
       }
       this.resources.clear();
-      for (const device2 of this.devices) device2.destroy();
-      this.devices.clear();
       g4.__hostInvalidate(this.id);
       g4.__hostCancelFrames(this.id);
       this.active = false;
@@ -7235,28 +15420,25 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
         if (target instanceof Promise) return target.then(wrap);
         if (raw.has(target)) return target;
         if (wrapped.has(target)) return wrapped.get(target);
+        if (api !== "webgpu" && this.shared && target instanceof GPUTexture) return this.guard(target, "webgpu");
         const methods = /* @__PURE__ */ new Map();
         const handler = { get: (object, key) => {
+          if (methods.has(key)) return methods.get(key);
+          if (this.shared && api === "webgpu") {
+            if (key === "requestDevice") return (desc) => this.run(() => this.borrowDevice(desc));
+            if (object === this.shared && key === "destroy") return () => this.run(() => {
+            });
+            if (key === "copyExternalImageToTexture" && object === this.shared.queue)
+              return (...args) => this.run(() => this.copyExternal(...args));
+          }
           const result = this.run(() => Reflect.get(object, key, object));
           if (typeof result !== "function") return wrap(result);
           if (!methods.has(key)) methods.set(key, (...args) => this.run(() => {
-            const value2 = Reflect.apply(result, object, args.map(unwrap));
-            if (key === "requestDevice") return wrap(value2.then((device2) => {
-              if (!this.active) {
-                device2.destroy();
-                throw new Error("Sketch generation has been disposed");
-              }
-              this.devices.add(device2);
-              device2.addEventListener("uncapturederror", (event) => this.fail(event.error));
-              device2.lost.then((info) => {
-                if (info.reason !== "destroyed") this.fail(new Error(`Device lost: ${info.message}; reset the operator`));
-              });
-              return device2;
-            }));
+            if (api === "default" && mutatesArray.has(key) && !Array.isArray(object)) return Reflect.apply(result, object, args);
+            const value2 = Reflect.apply(result, object, args.length && args.every((v) => typeof v !== "object") ? args : args.map(unwrap));
             if ((key === "createBuffer" || key === "createTexture") && value2 && typeof value2.destroy === "function") this.resources.add(value2);
             if (key === "destroy") {
               this.resources.delete(object);
-              this.devices.delete(object);
             }
             return wrap(value2);
           }));
@@ -7278,1042 +15460,6 @@ fn fsText(v: VertexOut) -> @location(0) vec4f {
       g4.__avBackgroundError = g4.__avError;
     }
   };
-
-  // src/td-canvas-path.ts
-  var records = /* @__PURE__ */ new WeakMap();
-  var allFinite = (...values) => values.every(Number.isFinite);
-  function roundedRect(x, y, width2, height2, input = 0) {
-    if (!allFinite(x, y, width2, height2)) return;
-    const list = typeof input === "object" && Symbol.iterator in input ? Array.from(input) : [input];
-    if (!list.length || list.length > 4) throw new RangeError("Expected one to four corner radii");
-    const corners = list.map((radius) => typeof radius === "number" ? [radius, radius] : [radius.x ?? 0, radius.y ?? 0]);
-    if (corners.some(([rx, ry]) => rx < 0 || ry < 0)) throw new RangeError("Negative corner radius");
-    if (corners.some((radius) => !allFinite(...radius))) return;
-    let [a, b = a, c = a, d = b] = corners;
-    if (corners.length === 3) d = b;
-    const flipX = width2 < 0;
-    if (flipX) {
-      x += width2;
-      width2 = -width2;
-      [a, b, c, d] = [b, a, d, c];
-    }
-    const flipY = height2 < 0;
-    if (flipY) {
-      y += height2;
-      height2 = -height2;
-      [a, b, c, d] = [d, c, b, a];
-    }
-    return { values: [x, y, width2, height2, ...a, ...b, ...c, ...d], counterclockwise: flipX !== flipY };
-  }
-  function canvasMatrix(input = {}) {
-    const read = (primary, alias, fallback) => {
-      if (primary !== void 0 && alias !== void 0 && primary !== alias) {
-        throw new TypeError("Conflicting matrix aliases");
-      }
-      return primary ?? alias ?? fallback;
-    };
-    return [
-      read(input.a, input.m11, 1),
-      read(input.b, input.m12, 0),
-      read(input.c, input.m21, 0),
-      read(input.d, input.m22, 1),
-      read(input.e, input.m41, 0),
-      read(input.f, input.m42, 0)
-    ];
-  }
-  var CanvasPath2D = class _CanvasPath2D {
-    constructor(path) {
-      records.set(this, path instanceof _CanvasPath2D ? records.get(path).slice() : []);
-      if (typeof path === "string") this.record((sink) => sink.svg(path));
-    }
-    record(command) {
-      records.get(this).push(command);
-    }
-    addPath(path, transform) {
-      const matrix = canvasMatrix(transform);
-      if (!allFinite(...matrix)) return;
-      const commands = records.get(path);
-      if (!commands) throw new TypeError("Expected Path2D");
-      const snapshot = commands.slice();
-      this.record((sink) => {
-        sink.save();
-        try {
-          sink.transform(...matrix);
-          for (const command of snapshot) command(sink);
-        } finally {
-          sink.restore();
-        }
-      });
-    }
-    moveTo(x, y) {
-      this.record((sink) => sink.moveTo(x, y));
-    }
-    lineTo(x, y) {
-      this.record((sink) => sink.lineTo(x, y));
-    }
-    quadraticCurveTo(x1, y1, x, y) {
-      this.record((sink) => sink.quadraticCurveTo(x1, y1, x, y));
-    }
-    bezierCurveTo(x1, y1, x2, y2, x, y) {
-      this.record((sink) => sink.bezierCurveTo(x1, y1, x2, y2, x, y));
-    }
-    rect(x, y, width2, height2) {
-      this.record((sink) => sink.rect(x, y, width2, height2));
-    }
-    roundRect(x, y, width2, height2, radii = 0) {
-      const values = typeof radii === "object" && Symbol.iterator in radii ? Array.from(radii) : [radii];
-      const snapshot = values.map((radius) => typeof radius === "number" ? radius : { x: radius.x, y: radius.y });
-      if (!roundedRect(x, y, width2, height2, snapshot)) return;
-      this.record((sink) => sink.roundRect(x, y, width2, height2, snapshot));
-    }
-    closePath() {
-      this.record((sink) => sink.closePath());
-    }
-    arcTo(x1, y1, x2, y2, radius) {
-      if (!allFinite(x1, y1, x2, y2, radius)) return;
-      if (radius < 0) throw new RangeError("Negative arcTo radius");
-      this.record((sink) => sink.arcTo(x1, y1, x2, y2, radius));
-    }
-    ellipse(x, y, rx, ry, rotation, start, end, counterclockwise = false) {
-      if (!allFinite(x, y, rx, ry, rotation, start, end)) return;
-      if (rx < 0 || ry < 0) throw new RangeError("Negative ellipse radius");
-      this.record((sink) => sink.ellipse(x, y, rx, ry, rotation, start, end, counterclockwise));
-    }
-    arc(x, y, radius, start, end, counterclockwise = false) {
-      this.ellipse(x, y, radius, radius, 0, start, end, counterclockwise);
-    }
-  };
-  function replayCanvasPath(path, sink) {
-    for (const command of records.get(path)) command(sink);
-  }
-
-  // src/td-canvas-pixels.ts
-  var maxPixelBytes = 256 * 1024 * 1024;
-  function pixelLength(width2, height2) {
-    const length = width2 * height2 * 4;
-    if (width2 <= 0 || height2 <= 0 || !Number.isSafeInteger(length) || length > maxPixelBytes) {
-      throw new RangeError("Invalid ImageData dimensions or pixel storage size");
-    }
-    return length;
-  }
-  function pixelRect(x, y, width2, height2) {
-    if (![x, y, width2, height2].every(Number.isFinite)) throw new TypeError("Expected finite pixel coordinates");
-    x = Math.trunc(x);
-    y = Math.trunc(y);
-    width2 = Math.trunc(width2);
-    height2 = Math.trunc(height2);
-    if (width2 < 0) {
-      x += width2;
-      width2 = -width2;
-    }
-    if (height2 < 0) {
-      y += height2;
-      height2 = -height2;
-    }
-    return { x, y, width: width2, height: height2 };
-  }
-  var CanvasImageData = class {
-    data;
-    width;
-    height;
-    colorSpace = "srgb";
-    pixelFormat = "rgba-unorm8";
-    constructor(data, w, h, settings) {
-      const options = typeof h === "object" ? h : settings;
-      if (options?.colorSpace && options.colorSpace !== "srgb") {
-        throw new RangeError("Only sRGB ImageData is available");
-      }
-      if (options && "pixelFormat" in options && options.pixelFormat !== void 0 && options.pixelFormat !== "rgba-unorm8") {
-        throw new RangeError("Only rgba-unorm8 ImageData is available");
-      }
-      if (typeof data === "number") {
-        this.width = Math.trunc(data);
-        this.height = Math.trunc(w);
-        this.data = new Uint8ClampedArray(pixelLength(this.width, this.height));
-      } else {
-        if (!(data instanceof Uint8ClampedArray)) throw new TypeError("Expected Uint8ClampedArray");
-        this.width = Math.trunc(w);
-        this.height = typeof h === "number" ? Math.trunc(h) : data.length / (4 * this.width);
-        if (!Number.isInteger(this.height) || pixelLength(this.width, this.height) !== data.length) {
-          throw new RangeError("ImageData dimensions do not match the supplied pixels");
-        }
-        this.data = data;
-      }
-    }
-  };
-
-  // src/td-canvas-filter.ts
-  function parseCanvasFilter(value) {
-    if (value.trim().toLowerCase() === "none") return [];
-    const parts = [...value.matchAll(/([a-z-]+)\(\s*([^()]*)\s*\)/gi)];
-    if (!parts.length || value.replace(/([a-z-]+)\(\s*([^()]*)\s*\)/gi, "").trim()) return;
-    const filters = [];
-    const diagonal = (r, g6, b, a, offset = 0) => [r, 0, 0, 0, offset, 0, g6, 0, 0, offset, 0, 0, b, 0, offset, 0, 0, 0, a, 0];
-    for (const [, name, argument2] of parts) {
-      const match = argument2.trim().match(/^([-+]?(?:\d+\.?\d*|\.\d+))(%|px|deg|rad|turn|grad)?$/i);
-      if (!match) return;
-      const amount = Number(match[1]);
-      const unit = match[2]?.toLowerCase();
-      const ratio = amount / (unit === "%" ? 100 : 1);
-      const clamped = Math.min(1, ratio);
-      const kind = name.toLowerCase();
-      if (!Number.isFinite(Math.fround(amount))) return;
-      if (kind === "blur") {
-        if (amount < 0 || unit !== "px" && amount !== 0 || unit && unit !== "px") return;
-        filters.push([0, amount]);
-        continue;
-      }
-      if (kind === "hue-rotate") {
-        if (!["deg", "rad", "turn", "grad"].includes(unit ?? "") && (unit || amount !== 0)) return;
-        const angle = amount * (unit === "rad" ? 1 : unit === "turn" ? 2 * Math.PI : unit === "grad" ? Math.PI / 200 : Math.PI / 180);
-        const c = Math.cos(angle), s = Math.sin(angle);
-        filters.push([1, [
-          0.213 + 0.787 * c - 0.213 * s,
-          0.715 - 0.715 * c - 0.715 * s,
-          0.072 - 0.072 * c + 0.928 * s,
-          0,
-          0,
-          0.213 - 0.213 * c + 0.143 * s,
-          0.715 + 0.285 * c + 0.14 * s,
-          0.072 - 0.072 * c - 0.283 * s,
-          0,
-          0,
-          0.213 - 0.213 * c - 0.787 * s,
-          0.715 - 0.715 * c + 0.715 * s,
-          0.072 + 0.928 * c + 0.072 * s,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0
-        ]]);
-        continue;
-      }
-      if (unit && unit !== "%" || ratio < 0) return;
-      let matrix;
-      switch (kind) {
-        case "brightness":
-          matrix = diagonal(ratio, ratio, ratio, 1);
-          break;
-        case "contrast":
-          matrix = diagonal(ratio, ratio, ratio, 1, (1 - ratio) / 2);
-          break;
-        case "opacity":
-          matrix = diagonal(1, 1, 1, clamped);
-          break;
-        case "invert":
-          matrix = diagonal(1 - 2 * clamped, 1 - 2 * clamped, 1 - 2 * clamped, 1, clamped);
-          break;
-        case "grayscale":
-        case "saturate": {
-          const s = kind === "saturate" ? ratio : 1 - clamped;
-          const r = 0.213 * (1 - s), g6 = 0.715 * (1 - s), b = 0.072 * (1 - s);
-          matrix = [r + s, g6, b, 0, 0, r, g6 + s, b, 0, 0, r, g6, b + s, 0, 0, 0, 0, 0, 1, 0];
-          break;
-        }
-        case "sepia": {
-          const p2 = clamped, q = 1 - p2;
-          matrix = [
-            q + 0.393 * p2,
-            0.769 * p2,
-            0.189 * p2,
-            0,
-            0,
-            0.349 * p2,
-            q + 0.686 * p2,
-            0.168 * p2,
-            0,
-            0,
-            0.272 * p2,
-            0.534 * p2,
-            q + 0.131 * p2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            1,
-            0
-          ];
-          break;
-        }
-        default:
-          return;
-      }
-      filters.push([1, matrix]);
-    }
-    return filters;
-  }
-
-  // src/td-canvas-color.ts
-  var numeric = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(%|deg|rad|grad|turn)?$/;
-  var clamp2 = (x) => Math.min(1, Math.max(0, x));
-  var byte = (x) => Math.round(clamp2(x) * 255);
-  var argb = ([r, g6, b], a) => (byte(a) << 24 | byte(r) << 16 | byte(g6) << 8 | byte(b)) >>> 0;
-  function components(body, legacy) {
-    const parts = body.split("/");
-    if (parts.length > 2) return;
-    if (body.includes(",")) {
-      if (!legacy || parts.length > 1) return;
-      const values = body.split(",").map((value) => value.trim());
-      if (values.length !== 3 && values.length !== 4) return;
-      return { color: values.slice(0, 3), alpha: values[3] ?? "1" };
-    }
-    const color = parts[0].trim().split(/\s+/);
-    if (color.length !== 3) return;
-    return { color, alpha: parts[1]?.trim() ?? "1" };
-  }
-  function hueChannels(hue) {
-    const at = (offset) => {
-      const phase = (offset + hue * 12) % 12;
-      return 1 - clamp2((Math.min(phase - 3, 9 - phase) + 1) / 2);
-    };
-    return [at(0), at(8), at(4)];
-  }
-  function parseCanvasColor(value, named) {
-    if (typeof value !== "string") return;
-    let text = value.trim().toLowerCase();
-    if (text === "transparent") return 0;
-    if (/^#[0-9a-f]{3,4}$/.test(text)) text = "#" + text.slice(1).split("").map((x) => x + x).join("");
-    if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(text)) {
-      const rgb = parseInt(text.slice(1, 7), 16);
-      const alpha2 = text.length === 9 ? parseInt(text.slice(7), 16) : 255;
-      return (alpha2 << 24 | rgb) >>> 0;
-    }
-    const fn = text.match(/^(rgb|rgba|hsl|hsla|hwb|color)\(([^()]+)\)$/);
-    if (!fn) return /^[a-z]+$/.test(text) ? named(text) : void 0;
-    let [, kind, body] = fn;
-    let space = "srgb";
-    if (kind === "color") {
-      const qualified = body.trim().match(/^(srgb|srgb-linear)\s+(.+)$/);
-      if (!qualified) return;
-      [, space, body] = qualified;
-    }
-    const parts = components(body, /^(rgb|hsl)/.test(kind));
-    if (!parts) return;
-    const opacity = parts.alpha.match(numeric);
-    if (!opacity || opacity[2] && opacity[2] !== "%") return;
-    const alpha = Number(opacity[1]) / (opacity[2] ? 100 : 1);
-    const parsed = parts.color.map((value2) => value2.match(numeric));
-    if (!parsed[0] || !parsed[1] || !parsed[2]) return;
-    const values = parsed.map((value2) => Number(value2[1]));
-    const units = parsed.map((value2) => value2[2]);
-    if (!values.every(Number.isFinite) || !Number.isFinite(alpha)) return;
-    if (kind === "rgb" || kind === "rgba" || kind === "color") {
-      if (units.some((unit) => unit && unit !== "%")) return;
-      let rgb = values.map((value2, index) => value2 / (units[index] ? 100 : kind === "color" ? 1 : 255));
-      if (space === "srgb-linear") rgb = rgb.map((value2) => value2 <= 31308e-7 ? 12.92 * value2 : 1.055 * Math.pow(value2, 1 / 2.4) - 0.055);
-      return argb(rgb, alpha);
-    }
-    if (units[0] === "%" || units[1] !== "%" || units[2] !== "%") return;
-    const angle = values[0] / (units[0] === "turn" ? 1 : units[0] === "rad" ? Math.PI * 2 : units[0] === "grad" ? 400 : 360);
-    const hue = (angle % 1 + 1) % 1;
-    const base = hueChannels(hue);
-    const s = clamp2(values[1] / 100), l = clamp2(values[2] / 100);
-    if (kind === "hwb") {
-      if (s + l >= 1) return argb([s / (s + l), s / (s + l), s / (s + l)], alpha);
-      return argb(base.map((channel) => channel * (1 - s - l) + s), alpha);
-    }
-    const chroma = (1 - Math.abs(2 * l - 1)) * s;
-    return argb(base.map((channel) => (channel - 0.5) * chroma + l), alpha);
-  }
-  function serializeCanvasColor(packed) {
-    const rgb = (packed & 16777215).toString(16).padStart(6, "0");
-    if (packed >>> 24 === 255) return "#" + rgb;
-    const channels2 = [packed >>> 16 & 255, packed >>> 8 & 255, packed & 255];
-    const alpha = Number(((packed >>> 24) / 255).toFixed(3));
-    return `rgba(${channels2.join(", ")}, ${alpha})`;
-  }
-
-  // src/td-canvas2d.ts
-  var identity = [1, 0, 0, 1, 0, 0];
-  var finite = (...values) => values.every(Number.isFinite);
-  var caps = ["butt", "round", "square"];
-  var joins = ["miter", "round", "bevel"];
-  var textAlignments = ["start", "end", "left", "right", "center"];
-  var textBaselines = ["alphabetic", "top", "hanging", "middle", "ideographic", "bottom"];
-  var directions = ["inherit", "ltr", "rtl"];
-  var smoothingQualities = ["low", "medium", "high"];
-  var fullTurn = 2 * Math.PI;
-  var positive = (value) => Number.isFinite(Math.fround(value)) && value > 0;
-  var composites = Object.freeze({
-    "source-over": 3,
-    "destination-over": 4,
-    "source-in": 5,
-    "destination-in": 6,
-    "source-out": 7,
-    "destination-out": 8,
-    "source-atop": 9,
-    "destination-atop": 10,
-    xor: 11,
-    lighter: 12,
-    copy: 1,
-    screen: 14,
-    overlay: 15,
-    darken: 16,
-    lighten: 17,
-    "color-dodge": 18,
-    "color-burn": 19,
-    "hard-light": 20,
-    "soft-light": 21,
-    difference: 22,
-    exclusion: 23,
-    multiply: 24,
-    hue: 25,
-    saturation: 26,
-    color: 27,
-    luminosity: 28
-  });
-  var gradients = /* @__PURE__ */ new WeakMap();
-  var CanvasGradient = class {
-    constructor(kind, geometry, matrix, parse) {
-      this.parse = parse;
-      gradients.set(this, [kind, geometry, matrix, []]);
-    }
-    addColorStop(offset, value) {
-      if (!Number.isFinite(offset) || offset < 0 || offset > 1) throw new RangeError("Invalid gradient offset");
-      const argb2 = this.parse(value);
-      if (argb2 === void 0) throw new SyntaxError("Invalid gradient color");
-      const stops = gradients.get(this)[3];
-      let index = 0;
-      while (index < stops.length && stops[index] <= offset) index += 2;
-      stops.splice(index, 0, offset, argb2);
-    }
-  };
-  var patterns = /* @__PURE__ */ new WeakMap();
-  var CanvasPattern = class {
-    constructor(texture, premultiplied, x, y) {
-      patterns.set(this, [3, texture, identity, [Number(premultiplied), Number(x), Number(y), 1]]);
-    }
-    setTransform(matrix) {
-      const values = canvasMatrix(matrix);
-      if (finite(...values)) patterns.get(this)[2] = values;
-    }
-  };
-  function multiply([i, j, k, l, m, n], [a, b, c, d, e, f]) {
-    return [i * a + k * b, j * a + l * b, i * c + k * d, j * c + l * d, i * e + k * f + m, j * e + l * f + n];
-  }
-  function fontSettings(font) {
-    const match = font.trim().match(/^(.*?)\b(\d*\.?\d+)(px|pt)\s+(.+)$/i);
-    if (!match) return;
-    const size = Number(match[2]) * (match[3] === "pt" ? 4 / 3 : 1);
-    if (!positive(size) || size > 16384) return;
-    const traits = match[1].trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (traits.some((value) => !["normal", "italic", "oblique", "bold", "bolder", "lighter"].includes(value) && !/^\d{3}$/.test(value))) return;
-    let family = match[4].split(",")[0].trim().replace(/^['"]|['"]$/g, "");
-    if (!family) return;
-    const generic = {
-      serif: "Times",
-      "sans-serif": "Helvetica",
-      monospace: "Menlo",
-      "system-ui": "Helvetica",
-      cursive: "Apple Chancery",
-      fantasy: "Papyrus"
-    };
-    if (Object.hasOwn(generic, family.toLowerCase())) family = generic[family.toLowerCase()];
-    return {
-      font,
-      family,
-      fontSize: size,
-      bold: traits.some((value) => value === "bold" || value === "bolder" || Number(value) >= 600),
-      italic: traits.includes("italic") || traits.includes("oblique")
-    };
-  }
-  function useEvenOdd(rule) {
-    if (rule !== "nonzero" && rule !== "evenodd") throw new TypeError("Invalid Canvas fill rule");
-    return rule === "evenodd";
-  }
-  function canvas2DBinding(device2, life, Surface, defaultWidth, defaultHeight) {
-    let lost = false;
-    device2.lost.then(() => {
-      lost = true;
-    });
-    return (width2 = defaultWidth, height2 = defaultHeight) => life.run(() => {
-      const limit2 = device2.limits.maxTextureDimension2D;
-      if (!Number.isInteger(width2) || !Number.isInteger(height2) || width2 < 1 || height2 < 1 || width2 > limit2 || height2 > limit2) {
-        throw new RangeError("Canvas dimensions must be positive integers within the device limit");
-      }
-      const texture = device2.createTexture({
-        label: "Canvas 2D",
-        size: [width2, height2],
-        format: "rgba8unorm",
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST
-      });
-      let surface;
-      try {
-        surface = new Surface(device2, texture);
-      } catch (error) {
-        texture.destroy();
-        throw error;
-      }
-      life.onDispose(() => {
-        surface.dispose();
-        texture.destroy();
-      });
-      const parseColor = (text) => parseCanvasColor(text, (value) => surface.namedColor(value));
-      const initialState = () => ({
-        fillStyle: "#000000",
-        argb: 4278190080,
-        strokeStyle: "#000000",
-        strokeArgb: 4278190080,
-        alpha: 1,
-        matrix: identity,
-        lineWidth: 1,
-        lineCap: 0,
-        lineJoin: 0,
-        miterLimit: 10,
-        dash: new Float32Array(0),
-        dashOffset: 0,
-        smoothing: true,
-        composite: "source-over",
-        ...fontSettings("10px sans-serif"),
-        textAlign: 0,
-        textBaseline: 0,
-        direction: 0,
-        shadowColor: "rgba(0, 0, 0, 0)",
-        shadowArgb: 0,
-        shadowBlur: 0,
-        shadowX: 0,
-        shadowY: 0,
-        filter: "none",
-        filters: [],
-        smoothingQuality: 0
-      });
-      let state = initialState();
-      const stack = [];
-      const point = (x, y) => {
-        const [a, b, c, d, e, f] = state.matrix;
-        return [a * x + c * y + e, b * x + d * y + f];
-      };
-      const setTransform = (...matrix) => {
-        if (!matrix.every((value) => Number.isFinite(Math.fround(value)))) return;
-        surface.setTransform(...matrix);
-        state.matrix = matrix;
-      };
-      const transform = (...matrix) => setTransform(...multiply(state.matrix, matrix));
-      const effects = () => [state.filters, [state.shadowX, state.shadowY, state.shadowBlur, 0], state.shadowArgb];
-      const sampling = () => state.smoothing ? state.smoothingQuality === 2 ? 2 : 1 : 0;
-      const paint = (style = state.fillStyle, argb2 = state.argb) => {
-        let source = argb2;
-        if (style instanceof CanvasGradient) source = gradients.get(style);
-        else if (style instanceof CanvasPattern) {
-          const [, image, matrix, flags] = patterns.get(style);
-          source = [3, image, multiply(state.matrix, matrix), [...flags.slice(0, 3), sampling()]];
-        }
-        return [source, state.alpha, composites[state.composite], effects()];
-      };
-      const strokePaint = () => [
-        paint(state.strokeStyle, state.strokeArgb),
-        state.lineWidth,
-        state.lineCap,
-        state.lineJoin,
-        state.miterLimit,
-        state.dash,
-        state.dashOffset
-      ];
-      const textStyle = () => {
-        const rtl = state.direction === 2;
-        const alignment = [rtl ? 1 : 0, rtl ? 0 : 1, 0, 1, 0.5][state.textAlign];
-        return [state.family, state.fontSize, state.bold, state.italic, alignment, state.textBaseline, rtl ? 1 : 0];
-      };
-      const textValue = (value) => String(value).replace(/[\t\n\f\r]/g, " ");
-      const imageSource = (source) => {
-        if (!source || typeof source !== "object") throw new TypeError("Expected a Canvas or GPU texture");
-        const texture2 = "flush" in source ? source.flush() : "texture" in source ? source.texture : source;
-        if (typeof texture2?.createView !== "function") throw new TypeError("Expected a Canvas or GPU texture");
-        const premultiplied = "flush" in source || "premultiplied" in source && source.premultiplied === true;
-        return { texture: life.unwrap(texture2), premultiplied };
-      };
-      const withPath = (path, run) => {
-        if (!path) return run();
-        surface.pushPath();
-        try {
-          replayCanvasPath(path, { ...context, svg: (value) => surface.svgPath(value) });
-          return run();
-        } finally {
-          surface.popPath();
-        }
-      };
-      const context = {
-        get canvas() {
-          return canvas;
-        },
-        getContextAttributes() {
-          return {
-            alpha: true,
-            colorSpace: "srgb",
-            colorType: "unorm8",
-            desynchronized: false,
-            willReadFrequently: false
-          };
-        },
-        isContextLost() {
-          return lost;
-        },
-        get fillStyle() {
-          return state.fillStyle;
-        },
-        set fillStyle(value) {
-          if (value instanceof CanvasGradient || value instanceof CanvasPattern) {
-            state.fillStyle = value;
-            return;
-          }
-          const argb2 = parseColor(value);
-          if (argb2 === void 0) return;
-          state.fillStyle = serializeCanvasColor(argb2);
-          state.argb = argb2;
-        },
-        get strokeStyle() {
-          return state.strokeStyle;
-        },
-        set strokeStyle(value) {
-          if (value instanceof CanvasGradient || value instanceof CanvasPattern) {
-            state.strokeStyle = value;
-            return;
-          }
-          const argb2 = parseColor(value);
-          if (argb2 !== void 0) {
-            state.strokeStyle = serializeCanvasColor(argb2);
-            state.strokeArgb = argb2;
-          }
-        },
-        get lineWidth() {
-          return state.lineWidth;
-        },
-        set lineWidth(value) {
-          if (positive(value)) state.lineWidth = value;
-        },
-        get lineCap() {
-          return caps[state.lineCap];
-        },
-        set lineCap(value) {
-          const i = caps.indexOf(value);
-          if (i >= 0) state.lineCap = i;
-        },
-        get lineJoin() {
-          return joins[state.lineJoin];
-        },
-        set lineJoin(value) {
-          const i = joins.indexOf(value);
-          if (i >= 0) state.lineJoin = i;
-        },
-        get miterLimit() {
-          return state.miterLimit;
-        },
-        set miterLimit(value) {
-          if (positive(value)) state.miterLimit = value;
-        },
-        get lineDashOffset() {
-          return state.dashOffset;
-        },
-        set lineDashOffset(value) {
-          if (Number.isFinite(Math.fround(value))) state.dashOffset = value;
-        },
-        setLineDash(segments) {
-          const dash = Array.from(segments);
-          if (dash.some((value) => !Number.isFinite(Math.fround(value)) || value < 0)) return;
-          state.dash = new Float32Array(dash.length % 2 ? dash.concat(dash) : dash);
-        },
-        getLineDash() {
-          return Array.from(state.dash);
-        },
-        get imageSmoothingEnabled() {
-          return state.smoothing;
-        },
-        set imageSmoothingEnabled(value) {
-          state.smoothing = Boolean(value);
-        },
-        get imageSmoothingQuality() {
-          return smoothingQualities[state.smoothingQuality];
-        },
-        set imageSmoothingQuality(value) {
-          const i = smoothingQualities.indexOf(value);
-          if (i >= 0) state.smoothingQuality = i;
-        },
-        get font() {
-          return state.font;
-        },
-        set font(value) {
-          const style = typeof value === "string" && fontSettings(value);
-          if (style) Object.assign(state, style);
-        },
-        get textAlign() {
-          return textAlignments[state.textAlign];
-        },
-        set textAlign(value) {
-          const i = textAlignments.indexOf(value);
-          if (i >= 0) state.textAlign = i;
-        },
-        get textBaseline() {
-          return textBaselines[state.textBaseline];
-        },
-        set textBaseline(value) {
-          const i = textBaselines.indexOf(value);
-          if (i >= 0) state.textBaseline = i;
-        },
-        get direction() {
-          return directions[state.direction];
-        },
-        set direction(value) {
-          const i = directions.indexOf(value);
-          if (i >= 0) state.direction = i;
-        },
-        measureText(text) {
-          const result = surface.measureText(textValue(text), textStyle());
-          if (!result) throw new Error("Could not shape Canvas text");
-          return result;
-        },
-        fillText(text, x, y, maxWidth) {
-          if (!finite(x, y) || maxWidth !== void 0 && !positive(maxWidth)) return;
-          surface.drawText(textValue(text), textStyle(), [x, y, maxWidth ?? 0], paint(), false);
-        },
-        strokeText(text, x, y, maxWidth) {
-          if (!finite(x, y) || maxWidth !== void 0 && !positive(maxWidth)) return;
-          surface.drawText(textValue(text), textStyle(), [x, y, maxWidth ?? 0], strokePaint(), true);
-        },
-        get globalAlpha() {
-          return state.alpha;
-        },
-        set globalAlpha(value) {
-          if (Number.isFinite(value) && value >= 0 && value <= 1) state.alpha = value;
-        },
-        get globalCompositeOperation() {
-          return state.composite;
-        },
-        set globalCompositeOperation(value) {
-          if (Object.hasOwn(composites, value)) state.composite = value;
-        },
-        get shadowBlur() {
-          return state.shadowBlur;
-        },
-        set shadowBlur(value) {
-          if (value >= 0 && Number.isFinite(Math.fround(value))) state.shadowBlur = value;
-        },
-        get shadowOffsetX() {
-          return state.shadowX;
-        },
-        set shadowOffsetX(value) {
-          if (Number.isFinite(Math.fround(value))) state.shadowX = value;
-        },
-        get shadowOffsetY() {
-          return state.shadowY;
-        },
-        set shadowOffsetY(value) {
-          if (Number.isFinite(Math.fround(value))) state.shadowY = value;
-        },
-        get shadowColor() {
-          return state.shadowColor;
-        },
-        set shadowColor(value) {
-          const argb2 = parseColor(value);
-          if (argb2 !== void 0) {
-            state.shadowColor = serializeCanvasColor(argb2);
-            state.shadowArgb = argb2;
-          }
-        },
-        get filter() {
-          return state.filter;
-        },
-        set filter(value) {
-          if (typeof value !== "string") return;
-          const parsed = parseCanvasFilter(value);
-          if (parsed) {
-            state.filter = value;
-            state.filters = parsed;
-          }
-        },
-        createLinearGradient(x0, y0, x1, y1) {
-          if (!finite(x0, y0, x1, y1)) throw new TypeError("Expected finite gradient coordinates");
-          return new CanvasGradient(0, [x0, y0, x1, y1, 0, 0], state.matrix, parseColor);
-        },
-        createRadialGradient(x0, y0, r0, x1, y1, r1) {
-          if (!finite(x0, y0, r0, x1, y1, r1)) throw new TypeError("Expected finite gradient coordinates");
-          if (r0 < 0 || r1 < 0) throw new RangeError("Negative gradient radius");
-          return new CanvasGradient(1, [x0, y0, r0, x1, y1, r1], state.matrix, parseColor);
-        },
-        createConicGradient(start, x, y) {
-          if (!finite(start, x, y)) throw new TypeError("Expected finite gradient coordinates");
-          return new CanvasGradient(2, [x, y, start % fullTurn, 0, 0, 0], state.matrix, parseColor);
-        },
-        createPattern(source, repetition = "repeat") {
-          repetition = repetition || "repeat";
-          if (!["repeat", "repeat-x", "repeat-y", "no-repeat"].includes(repetition)) throw new SyntaxError("Invalid pattern repetition");
-          const { texture: texture2, premultiplied } = imageSource(source);
-          if (!(texture2.usage & GPUTextureUsage.COPY_SRC)) throw new TypeError("Pattern source requires COPY_SRC usage");
-          const size = [texture2.width, texture2.height];
-          const snapshot = device2.createTexture({
-            size,
-            format: texture2.format,
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
-          });
-          try {
-            const encoder = device2.createCommandEncoder();
-            encoder.copyTextureToTexture({ texture: texture2 }, { texture: snapshot }, size);
-            device2.queue.submit([encoder.finish()]);
-          } catch (error) {
-            snapshot.destroy();
-            throw error;
-          }
-          life.onDispose(() => snapshot.destroy());
-          return new CanvasPattern(
-            snapshot,
-            premultiplied,
-            repetition === "repeat" || repetition === "repeat-x",
-            repetition === "repeat" || repetition === "repeat-y"
-          );
-        },
-        save() {
-          surface.save();
-          stack.push({ ...state });
-        },
-        restore() {
-          const saved = stack.pop();
-          if (saved) {
-            surface.restore();
-            state = saved;
-          }
-        },
-        reset() {
-          surface.reset();
-          stack.length = 0;
-          state = initialState();
-        },
-        getTransform() {
-          const [a, b, c, d, e, f] = state.matrix;
-          return {
-            a,
-            b,
-            c,
-            d,
-            e,
-            f,
-            m11: a,
-            m12: b,
-            m21: c,
-            m22: d,
-            m41: e,
-            m42: f,
-            is2D: true,
-            isIdentity: a === 1 && b === 0 && c === 0 && d === 1 && e === 0 && f === 0
-          };
-        },
-        setTransform(...args) {
-          if (args.length === 6) setTransform(...args);
-          else setTransform(...canvasMatrix(args[0]));
-        },
-        resetTransform() {
-          setTransform(...identity);
-        },
-        transform,
-        translate(x, y) {
-          transform(1, 0, 0, 1, x, y);
-        },
-        scale(x, y) {
-          transform(x, 0, 0, y, 0, 0);
-        },
-        rotate(radians) {
-          const c = Math.cos(radians), s = Math.sin(radians);
-          transform(c, s, -s, c, 0, 0);
-        },
-        beginPath() {
-          surface.beginPath();
-        },
-        moveTo(x, y) {
-          surface.moveTo(...point(x, y));
-        },
-        lineTo(x, y) {
-          surface.lineTo(...point(x, y));
-        },
-        quadraticCurveTo(x1, y1, x, y) {
-          surface.quadraticCurveTo(...point(x1, y1), ...point(x, y));
-        },
-        bezierCurveTo(x1, y1, x2, y2, x, y) {
-          surface.bezierCurveTo(...point(x1, y1), ...point(x2, y2), ...point(x, y));
-        },
-        closePath() {
-          surface.closePath();
-        },
-        ellipse(x, y, rx, ry, rotation, start, end, ccw = false) {
-          if (!finite(x, y, rx, ry, rotation, start, end)) return;
-          if (rx < 0 || ry < 0) throw new RangeError("Negative ellipse radius");
-          let sweep = end - start;
-          if (!ccw && sweep >= fullTurn) sweep = fullTurn;
-          else if (ccw && sweep <= -fullTurn) sweep = -fullTurn;
-          else if (ccw && sweep > 0) sweep = sweep % fullTurn === 0 ? -fullTurn : sweep % fullTurn - fullTurn;
-          else if (!ccw && sweep < 0) sweep = sweep % fullTurn === 0 ? fullTurn : sweep % fullTurn + fullTurn;
-          surface.ellipse(x, y, rx, ry, rotation % fullTurn, start % fullTurn, sweep);
-        },
-        arc(x, y, radius, start, end, ccw = false) {
-          context.ellipse(x, y, radius, radius, 0, start, end, ccw);
-        },
-        arcTo(x1, y1, x2, y2, radius) {
-          if (!finite(x1, y1, x2, y2, radius)) return;
-          if (radius < 0) throw new RangeError("Negative arcTo radius");
-          surface.arcTo(x1, y1, x2, y2, radius);
-        },
-        rect(x, y, w, h) {
-          if (!finite(x, y, w, h)) return;
-          surface.moveTo(...point(x, y));
-          surface.lineTo(...point(x + w, y));
-          surface.lineTo(...point(x + w, y + h));
-          surface.lineTo(...point(x, y + h));
-          surface.closePath();
-        },
-        roundRect(x, y, w, h, radii) {
-          const rounded = roundedRect(x, y, w, h, radii);
-          if (rounded) surface.roundRect(rounded.values, rounded.counterclockwise);
-        },
-        fill(pathOrRule = "nonzero", rule = "nonzero") {
-          const path = pathOrRule instanceof CanvasPath2D ? pathOrRule : void 0;
-          const evenOdd = useEvenOdd(typeof pathOrRule === "string" ? pathOrRule : rule);
-          withPath(path, () => surface.fill(paint(), evenOdd));
-        },
-        stroke(path) {
-          withPath(path, () => surface.stroke(strokePaint()));
-        },
-        clip(pathOrRule = "nonzero", rule = "nonzero") {
-          const path = pathOrRule instanceof CanvasPath2D ? pathOrRule : void 0;
-          const evenOdd = useEvenOdd(typeof pathOrRule === "string" ? pathOrRule : rule);
-          withPath(path, () => surface.clip(evenOdd));
-        },
-        isPointInPath(...args) {
-          if (typeof args[0] === "number") return surface.isPointInPath(args[0], args[1], useEvenOdd(args[2] ?? "nonzero"));
-          const [path, x, y, rule = "nonzero"] = args;
-          return withPath(path, () => surface.isPointInPath(x, y, useEvenOdd(rule)));
-        },
-        isPointInStroke(...args) {
-          if (typeof args[0] === "number") return surface.isPointInStroke(args[0], args[1], strokePaint());
-          const [path, x, y] = args;
-          return withPath(path, () => surface.isPointInStroke(x, y, strokePaint()));
-        },
-        strokeRect(x, y, w, h) {
-          surface.strokeRect(x, y, w, h, strokePaint());
-        },
-        fillRect(x, y, w, h) {
-          surface.fillRect(x, y, w, h, paint());
-        },
-        clearRect(x, y, w, h) {
-          surface.clearRect(x, y, w, h);
-        },
-        createImageData(a, b, settings) {
-          if (a instanceof CanvasImageData) return new CanvasImageData(a.width, a.height);
-          return new CanvasImageData(Math.abs(Math.trunc(a)), Math.abs(Math.trunc(b)), settings);
-        },
-        getImageData(x, y, w, h, settings) {
-          const rect = pixelRect(x, y, w, h);
-          const image = new CanvasImageData(rect.width, rect.height, settings);
-          const left = Math.max(0, rect.x), top = Math.max(0, rect.y);
-          const right = Math.min(width2, rect.x + rect.width), bottom = Math.min(height2, rect.y + rect.height);
-          if (right <= left || bottom <= top) return image;
-          const rowBytes = (right - left) * 4;
-          const data = surface.readPixels(left, top, right - left, bottom - top);
-          for (let row = top; row < bottom; row++) {
-            const src = (row - top) * rowBytes;
-            const offset = ((row - rect.y) * rect.width + left - rect.x) * 4;
-            image.data.set(data.subarray(src, src + rowBytes), offset);
-          }
-          return image;
-        },
-        putImageData(image, x, y, dirtyX = 0, dirtyY = 0, dirtyW = image.width, dirtyH = image.height) {
-          if (!(image instanceof CanvasImageData)) throw new TypeError("Expected ImageData");
-          if (!finite(x, y)) return;
-          x = Math.trunc(x);
-          y = Math.trunc(y);
-          const dirty = pixelRect(dirtyX, dirtyY, dirtyW, dirtyH);
-          const left = Math.max(0, dirty.x, -x), top = Math.max(0, dirty.y, -y);
-          const right = Math.min(image.width, dirty.x + dirty.width, width2 - x);
-          const bottom = Math.min(image.height, dirty.y + dirty.height, height2 - y);
-          if (right <= left || bottom <= top) return;
-          const rowBytes = (right - left) * 4;
-          const bytes = new Uint8Array(rowBytes * (bottom - top));
-          for (let row = top; row < bottom; row++) {
-            const offset = (row * image.width + left) * 4;
-            bytes.set(image.data.subarray(offset, offset + rowBytes), (row - top) * rowBytes);
-          }
-          surface.writePixels(x + left, y + top, right - left, bottom - top, bytes);
-        },
-        drawImage(source, ...args) {
-          const { texture: sourceTexture, premultiplied } = imageSource(source);
-          if (!finite(...args)) return;
-          const iw = sourceTexture.width, ih = sourceTexture.height;
-          let [sx, sy, sw, sh, dx, dy, dw, dh] = args.length === 8 ? args : [0, 0, iw, ih, args[0], args[1], args[2] ?? iw, args[3] ?? ih];
-          if (sw < 0) {
-            sx += sw;
-            sw = -sw;
-          }
-          if (sh < 0) {
-            sy += sh;
-            sh = -sh;
-          }
-          if (dw < 0) {
-            dx += dw;
-            dw = -dw;
-          }
-          if (dh < 0) {
-            dy += dh;
-            dh = -dh;
-          }
-          if (!sw || !sh || !dw || !dh) return;
-          const left = Math.max(0, sx), top = Math.max(0, sy);
-          const right = Math.min(iw, sx + sw), bottom = Math.min(ih, sy + sh);
-          if (right <= left || bottom <= top) return;
-          surface.drawImage(
-            sourceTexture,
-            [
-              left,
-              top,
-              right - left,
-              bottom - top,
-              dx + (left - sx) * dw / sw,
-              dy + (top - sy) * dh / sh,
-              (right - left) * dw / sw,
-              (bottom - top) * dh / sh,
-              state.alpha,
-              composites[state.composite]
-            ],
-            premultiplied,
-            sampling(),
-            effects()
-          );
-        }
-      };
-      const canvas = {
-        width: width2,
-        height: height2,
-        getContext(kind) {
-          return kind === "2d" ? context : null;
-        },
-        flush() {
-          surface.flush();
-          return texture;
-        }
-      };
-      return life.guard(canvas);
-    });
-  }
-  function canvasImageDecoder(device2, life, Surface) {
-    return (encoded) => life.run(() => {
-      const { width: width2, height: height2, bytes } = Surface.decodeImage(encoded);
-      if (width2 > device2.limits.maxTextureDimension2D || height2 > device2.limits.maxTextureDimension2D) {
-        throw new RangeError("Decoded image exceeds the device texture limit");
-      }
-      const texture = device2.createTexture({
-        size: [width2, height2],
-        format: "rgba8unorm",
-        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
-      });
-      try {
-        device2.queue.writeTexture({ texture }, bytes, { bytesPerRow: width2 * 4 }, [width2, height2]);
-      } catch (error) {
-        texture.destroy();
-        throw error;
-      }
-      life.onDispose(() => texture.destroy());
-      return life.guard({ texture, width: width2, height: height2, premultiplied: true });
-    });
-  }
 
   // src/td-webgpu-canvas.ts
   var blitShader = `
@@ -8575,7 +15721,8 @@ struct Vertex {
       }
     }
     if (!adapter) throw new Error(`No GPU adapter (tried ${backends.join(", ")})`);
-    device = await adapter.requestDevice();
+    const requiredFeatures = Array.from(adapter.features);
+    device = await adapter.requestDevice({ requiredFeatures });
     device.addEventListener("uncapturederror", (event) => {
       g5.__avError = event.error.message;
       blocked = true;
@@ -8624,20 +15771,24 @@ struct Vertex {
       if (!device) throw new Error("GPU initialization failed");
       if (!lifetime) {
         lifetime = new SketchLifetime();
+        lifetime.shareDevice(device, externalCopies(device, lifetime));
         canvasOutput = installWebGPUCanvas(browserGPU, lifetime, frame.width, frame.height);
         sketch = lifetime.run(() => new Function(`${__avSource}
 ;return {setup:typeof setup==='function'?setup:undefined,draw:typeof draw==='function'?draw:undefined,onPulse:typeof onPulse!=='undefined'?onPulse:undefined};`)());
-        p = new EmbeddedP5GPU(device, { width: frame.width, height: frame.height, sampleCount: 1 }, fonts);
+        const io = createIO(lifetime);
+        p = new TOPRenderer(device, frame.width, frame.height, { fonts, life: lifetime, Surface: graphiteCanvas, read: io.files.readBytes });
+        p.targetRate = frame.rate;
         sketchP = lifetime.guard(p);
         const life = lifetime;
         const canvas2D = graphiteCanvas ? {
           createCanvas2D: canvas2DBinding(device, life, graphiteCanvas, frame.width, frame.height),
           decodeCanvasImage: canvasImageDecoder(device, life, graphiteCanvas)
         } : {};
-        const host = Object.freeze({ ...createIO(life), ...canvas2D, midi: createMIDI(life), get params() {
+        const host = Object.freeze({ ...io, ...canvas2D, midi: createMIDI(life), get params() {
           return params;
         }, device: life.guard(device, "webgpu"), readFile: (path) => life.run(() => g5.readFile(path)), timing: life.timing, onDispose: (callback) => life.onDispose(callback), chop, latestControls });
         await life.run(() => sketch.setup?.(sketchP, host));
+        if (sketch.setup && sketch.draw) p.flush();
         if (life.error) throw new Error(life.error);
         width = frame.width;
         height = frame.height;
@@ -8648,6 +15799,7 @@ struct Vertex {
       if (lifetime?.error) throw new Error(lifetime.error);
       if (g5.__avBackgroundError) throw new Error(g5.__avBackgroundError);
       if (blocked) throw new Error("Draw stopped after an error; edit the source or reset");
+      p.beginFrame();
       await g5.__hostFrame();
       if (lifetime?.error) throw new Error(lifetime.error);
       frame.time = (frame.frame - 1) / frame.rate;
@@ -8656,32 +15808,24 @@ struct Vertex {
       frame.top = (index) => images[index];
       if (frame.syphonOnly && !__avSyphonName) throw new Error("Syphon-only output requires an enabled, named Syphon channel");
       const drawStart = g5.hostNow();
-      p.beginFrame();
+      p.targetRate = frame.rate;
+      p.frameCount++;
+      p.deltaTime = frame.deltaSeconds * 1e3;
       let result;
       try {
         for (const name of JSON.parse(__avPulsesJSON)) {
           const handler = typeof sketch.onPulse === "function" ? () => sketch.onPulse(name, sketchP, frame) : () => sketch.onPulse?.[name]?.(sketchP, frame);
-          const result2 = lifetime.run(handler);
-          if (result2 && typeof result2.then === "function") {
-            result2.catch(() => {
-            });
-            throw new Error("Pulse handlers must be synchronous");
-          }
+          if (handler) await lifetime.run(handler);
         }
-        const value = lifetime.run(() => sketch.draw?.(sketchP, frame));
-        if (value && typeof value.then === "function") {
-          value.catch(() => {
-          });
-          throw new Error("draw() must be synchronous; prepare async assets in setup()");
-        }
-        result = value;
+        result = await lifetime.run(() => sketch.draw?.(sketchP, frame));
+        if (lifetime.error) throw new Error(lifetime.error);
       } catch (error) {
         blocked = true;
         throw error;
       }
       let texture;
       let outputDevice = device;
-      if (graphiteCanvas && result !== void 0) {
+      if (result !== void 0) {
         if (!result || typeof result !== "object") throw new TypeError("draw() must return an RGBA8 GPUTexture or undefined");
         texture = lifetime.unwrap(result);
         if (typeof texture.createView !== "function" || texture.width !== width || texture.height !== height || texture.format !== "rgba8unorm" || texture.sampleCount !== 1 || texture.dimension !== "2d" || texture.depthOrArrayLayers !== 1 || !(texture.usage & GPUTextureUsage.COPY_SRC)) {
@@ -8692,7 +15836,7 @@ struct Vertex {
         if (canvas) {
           texture = canvas.texture;
           outputDevice = canvas.device;
-        } else if (sketch.draw) texture = p.endFrame();
+        } else if (sketch.draw) texture = p.flush();
         else throw new Error("Sketch must draw to a WebGPU canvas or define draw(p, frame)");
       }
       if (syphonName !== __avSyphonName || syphonDevice !== outputDevice) {
